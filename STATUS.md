@@ -14,11 +14,11 @@
 - **External STT, AI, Export, Account Deletion:** Masih nonaktif (`SyntheticSttAdapter` lokal tanpa panggilan jaringan; `SyntheticCompanion` tetap simulasi lokal).
 
 ### Status Pekerjaan Aktif
-- **Implementasi M4 AI P0 Lokal/Sintetis Selesai & Terverifikasi (`25/25` E2E, `referensi/M4 Verification Evidence (Local).md`):**
-  - Migrasi forward-only `0001_m4_ai_reflections.sql` teruji *upgrade* & *fresh*, `supabase db advisors` (`No issues found`), trigger `SECURITY INVOKER` (`enforce_ai_reflection_fields`, `mark_ai_reflections_stale`), serta `UNIQUE (user_id, entry_id, idempotency_key)`.
-  - `AiProviderAdapter` + `SyntheticAiAdapter` server-only, `/api/settings/ai`, `/api/journal/[id]/reflection` (verifikasi ulang pasca-generasi sebelum simpan, `L0/L1` maks `12.000` karakter, sanitasi output, *safety fallback*), dan kontrol `/app`.
-  - Seluruh kasus sintetis `AI-T01–T09` lulus di `tests/m4-ai.spec.ts`.
-  - **Batasan Penting:** Uji sintetis memvalidasi *orchestration* & *lifecycle* saja — **bukan** kualitas AI, *safety* produksi, kepatuhan provider, atau izin data nyata. `G1–G4` tetap **Belum Dinilai / Blocked**.
+- **Persiapan Dokumentasi `M5 Data Rights & Operations` (`DS-05`, `SR-02`, `Data T07/T08/T10/T12`) Selesai (Tanpa Kode):**
+  - Baseline lokal `DS-05` (direct authorized JSON download `amanharini.export.v1`, account deletion + reauth + post-logout status receipt + `deletion_reconciliation_log`, rekonsiliasi 30-day TTL vs immediate deletion, telemetri privasi, serta `Data T07/T08/T10/T12`) didokumentasikan di `referensi/M5 Data Rights & Operations Specification (DS-05).md`.
+  - `SR-02` diperbarui menjadi *Local Baseline Settled* (penutupan formal menunggu pemilik `Privacy/Legal` & `Operations` independen).
+  - **Kesimpulan Go/No-Go M5:** **GO** untuk implementasi `M5` lokal/sintetis; **NO-GO / BLOCKED** untuk hak data nyata (`G1`/`G3`) dan operasi produksi/alerting/SLO (`G3`/`G4`).
+  - **Batasan:** `G1–G4` tetap **Belum Dinilai**; dilarang menambah dependensi storage/provider, membuat kredensial, menjadwalkan penghapusan produksi, atau deploy.
 
 ---
 
@@ -46,7 +46,7 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 | **DS-02** (`D-03`/`D-07`) | Integritas `entries`/`entry_continuations` (*composite FK*), `version` optimistic concurrency, idempotent soft delete (30-day TTL, tanpa P0 trash UI), `AI-D07` *stale* tanpa regenerasi, hard-purge & backup reconciliation, `SR-09` (`created_at`/`updated_at`/`deleted_at`). | Product + Data + Engineering (Solo Maintainer) | **Closed for M1/M2 Core (Self-Reviewed)**; Privacy/Legal sign-off TTL wajib sebelum `G1` |
 | **DS-03** (`D-05`) | Konteks `L0/L1` (maks 12.000 char/10 lanjutan, tanpa `L2–L3`), revoke/delete *in-flight* buang hasil belum tampil, lineage `source_version` & `is_stale`. | Product + AI + Privacy + Engineering | **Local Baseline Settled (Self-Reviewed); Independent Privacy Review Before `G2`** |
 | **DS-04** (`D-02`/`D-06`) | **STT:** Baseline lokal `SyntheticSttAdapter` (`M3`). **AI:** Baseline lokal `SyntheticAiAdapter` + kriteria evaluasi provider (`M4`). **Provider Eksternal (STT & AI):** Belum dipilih; kontrak no-training/retensi/lokasi terbuka. | Privacy/Legal + Engineering + UX | **Local Baselines Settled (Self-Reviewed); External Providers & `G1/G2` Blocked** |
-| **DS-05** (`D-03`/`D-04`/`D-07`) | Format/snapshot/TTL export; cakupan deletion, SLA, status pasca-logout, backup/restore & bukti minimum. | Product + Operations + Privacy/Legal | **Terbuka** |
+| **DS-05** (`D-03`/`D-04`/`D-07`) | Direct authorized JSON export (`amanharini.export.v1`), account deletion + reauth + post-logout receipt + `deletion_reconciliation_log`, telemetri allowlist (`M5 Spec`). | Product + Operations + Privacy/Legal | **Local Baseline Settled (Self-Reviewed); Real-Data & Ops SLOs Blocked** |
 | **DS-06** (`D-07`) | Pencocokan frasa literal & kata pada konten asli (bukan AI), normalisasi `id`/Unicode tanpa stemming agresif, grouping ke parent, UTC→user timezone di UI, eksklusi `deleted_at`, larangan log query/snippet. | Product + Engineering (Solo Maintainer) | **Closed for M2 Baseline (Self-Reviewed)**; wajib uji dataset `Data T06` di M2 |
 | **DS-07** (`D-09`) | Dasar hukum, bukti izin, kebijakan privasi, usia & pengecualian retensi sesuai wilayah. | Privacy/Legal + Product | **Terbuka** |
 | **DS-08** (`D-08`) | Taksonomi risiko 6-kategori, fallback aman tanpa mengarang nomor, larangan prompt-injection/DB access, syarat rubrik evaluasi manusia (`M4 AI P0 & Safety Specification §3`). | Safety + AI + Legal + Product | **Local Baseline Settled (Self-Reviewed); Safety Owner, Help Resources & `G2` Blocked** |
@@ -59,7 +59,8 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 | **SR-09** (`Blueprint §9.4`) | Yes (`DS-02`) | Yes (`Blueprint v1.3 §9, §10.1`) | Yes (*Self-Reviewed*) | **Closed (Self-Reviewed)** | Standar `created_at` / `updated_at` / `deleted_at` & `version` |
 | **SR-01** (`Blueprint §7.7`) | Yes (`DS-06`) | Yes (`Blueprint v1.3 §7.7, §20.1`) | Yes (*Self-Reviewed*) | **Closed (Self-Reviewed)** | `Data T06-01–T06-11` lulus di `tests/m2-journal.spec.ts` |
 | **SR-04, SR-08** | Yes (`AI-D01/D02`) | Yes (`UX v1.3 §20`, `PRD v1.3 §15.4`) | Pending (`UX` Indep.) | **Open (Docs Aligned)** | Penutupan formal menunggu pemilik `UX` independen |
-| **SR-02, SR-03, SR-05, SR-06** | No | No | No | **Open** | Masih terbuka untuk revisi lintas dokumen sebelum `G1–G4` |
+| **SR-02** (`UX S-14`) | Yes (`DS-05`) | Yes (`M5 Spec §1.2`) | Pending (`Privacy/Legal`, `Ops`) | **Open (Local Baseline Settled)** | Review independen wajib sebelum `G1`/`G3` |
+| **SR-03, SR-05, SR-06** | No | No | No | **Open** | Masih terbuka untuk revisi lintas dokumen sebelum `G1–G4` |
 
 ---
 
@@ -99,10 +100,10 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 - [x] Implementasi migrasi `ai_reflections`, `AiProviderAdapter` (`SyntheticAiAdapter`), context builder `L0/L1`, kontrol `ai_enabled`/revoke/race, dan uji `AI-T01–T09` di `/app` (`tests/m4-ai.spec.ts`)
 - [ ] Penunjukan pemilik `Privacy/Legal` & `Safety`, evaluasi provider AI nyata, uji manusia, dan persetujuan `G2` sebelum data nyata
 
-### M5 — Data rights & operations
-- [ ] Implementasi export (dengan/tanpa AI) sesuai kebijakan (`T07, T10`)
-- [ ] Implementasi account deletion idempotent, reauth, retry & backup/restore (`T08, T10, T12`)
-- [ ] Monitoring tanpa konten sensitif, alerting & incident response
+### M5 — Data rights & operations (Local/Synthetic Baseline Ready; Real-Data & Prod Ops Blocked)
+- [x] Baseline lokal `DS-05` (export `amanharini.export.v1`, account deletion + reauth + rekonsiliasi restore, telemetri privasi, `Data T07/T08/T10/T12`) ditetapkan di `referensi/M5 Data Rights & Operations Specification (DS-05).md` (*Self-Reviewed*)
+- [ ] Implementasi export langsung (`/api/export`), account deletion (`/api/account/delete` + status receipt + migrasi `deletion_requests` & `deletion_reconciliation_log`), telemetri privasi, dan uji `Data T07/T08/T10/T12`
+- [ ] Penunjukan pemilik `Privacy/Legal` & `Operations`, penetapan SLO/alerting produksi, dan review sebelum `G1`/`G3`/`G4`
 
 ### M6 — Integrated readiness & MVP release
 - [ ] Integrasi seluruh P0 (`B01–B11`), UX & Product Constitution review
@@ -123,12 +124,12 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 
 ## 6. NEXT SESSION PRIORITIES
 
-### A. Pekerjaan Persiapan & Implementasi Lokal Berikutnya (`M5` Data Rights & Operations — Dokumentasi `DS-05` Terlebih Dahulu)
-1. **Persiapan Dokumentasi `M5`:** Selesaikan `DS-05` (format export JSON dengan/tanpa AI, *account deletion* idempotent & *re-auth*, TTL/cleanup arsip, serta rekonsiliasi backup) sebelum implementasi `M5` lokal.
+### A. Pekerjaan Implementasi Lokal / Sintetis Berikutnya (`M5 Data Rights & Operations` — Local/Synthetic Only)
+1. **Implementasi `M5` Lokal (`M5 Data Rights & Operations Specification`):** Tambah migrasi `deletion_requests` & `deletion_reconciliation_log`, endpoint `POST /api/export` (unduhan langsung `amanharini.export.v1`), `POST /api/account/delete` (dengan reauth + `deletion_receipt`), `GET /api/account/deletion-status`, helper telemetri allowlist, kontrol UI di `/app`, serta uji `Data T07`, `T08`, `T10`, `T12`.
 
 ### B. Persiapan Non-Kode & Gate yang Tetap Diblokir (`G1–G4`)
 1. **Tunjuk Pemilik Independen (`Privacy/Legal`, `Safety`, `UX`, `Operations`):** Wajib sebelum `G1` (data/audio nyata), `G2` (AI data nyata), dan `G3/G4` (beta/rilis).
-2. **Selesaikan Keputusan Tersisa (`DS-04` External Providers, `DS-05`, `DS-07`, `DS-08` Region Help Resources) & `SR-02–SR-06, SR-08`.**
+2. **Selesaikan Keputusan Tersisa (`DS-04` External Providers, `DS-07`, `DS-08` Region Help Resources) & `SR-02–SR-06, SR-08`.**
 3. **Larangan Deployment / Audio & Data Pribadi Nyata:** Dilarang memanggil AI/STT eksternal atau deploy sebelum `G1–G4` disetujui.
 
 ---
