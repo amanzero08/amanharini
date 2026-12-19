@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { GroupedSearchResult } from "@/lib/journal/search";
+import { VoiceRecorder } from "./voice-recorder";
 
 export type EntryRecord = {
   id: string;
@@ -24,6 +25,7 @@ export type ContinuationRecord = {
 export function JournalClient({ initialEntries }: { initialEntries: EntryRecord[] }) {
   const [entries, setEntries] = useState<EntryRecord[]>(initialEntries);
   const [draft, setDraft] = useState("");
+  const [draftSourceType, setDraftSourceType] = useState<"text" | "voice_transcript">("text");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [continuations, setContinuations] = useState<ContinuationRecord[]>([]);
   const [contDraft, setContDraft] = useState("");
@@ -62,7 +64,7 @@ export function JournalClient({ initialEntries }: { initialEntries: EntryRecord[
       const res = await fetch("/api/journal", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: draft }),
+        body: JSON.stringify({ content: draft, sourceType: draftSourceType }),
       });
       const json = await res.json();
       if (!res.ok) {
@@ -71,6 +73,7 @@ export function JournalClient({ initialEntries }: { initialEntries: EntryRecord[
       }
       setEntries((cur) => [json.entry, ...cur]);
       setDraft("");
+      setDraftSourceType("text");
       setSearchResults(null);
       setMessage("Catatan sintetis tersimpan di database lokal.");
     } finally {
@@ -265,6 +268,13 @@ export function JournalClient({ initialEntries }: { initialEntries: EntryRecord[
             <textarea id="m1-draft" rows={4} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Tulis contoh catatan fiktif…" />
             <button className="primary" type="submit" disabled={busy || !draft.trim()}>Simpan catatan</button>
           </form>
+
+          <VoiceRecorder
+            onInsertTranscript={(text) => {
+              setDraft((cur) => (cur ? `${cur}\n${text}` : text));
+              setDraftSourceType("voice_transcript");
+            }}
+          />
 
           <form className="search" onSubmit={handleSearch}>
             <label htmlFor="m2-search">Cari catatan</label>

@@ -1,7 +1,7 @@
 # STATUS.md — amanharini
 
 **Last Updated:** 2026-12-19  
-**Current Milestone:** M2 — Journal Core (Local/Synthetic Implemented & Verified; `G1–G4` Remain Blocked)  
+**Current Milestone:** M3 — Voice P0 (Local/Synthetic Implemented & Verified; External STT & `G1–G4` Remain Blocked)  
 **Acuan Utama:** `referensi/Implementation & Release Plan v.1.2.md` & `referensi/Backlog Implementasi dan Bukti.md`
 
 ---
@@ -10,14 +10,15 @@
 
 ### Status Prototipe & M1 Lokal Saat Ini
 - **Prototipe Sintetis (`/`):** Halaman utama *in-memory* (`src/app/page.tsx`) tetap utuh untuk demonstrasi alur UX.
-- **Pondasi M1 & M2 Lokal (`/login`, `/app`, `/api/journal/**`):** Tersambung ke Supabase Auth & PostgreSQL 17 lokal (`127.0.0.1:54321`) menggunakan Drizzle Kit (`src/db/schema.ts` → `supabase/migrations/0000_m1_initial_schema.sql`), *column-level grants*, trigger `SECURITY INVOKER`, RLS `TO authenticated`, `src/proxy.ts`, validasi CSRF `Origin`, *entry continuations* (`/api/journal/[id]/continuations`, `/api/journal/continuations/[cid]`), dan pencarian `DS-06` (`/api/journal/search`).
-- **AI, STT, Export, Account Deletion:** Masih nonaktif (`SyntheticVoice` & `SyntheticCompanion` tetap simulasi lokal).
+- **Pondasi M1, M2 & M3 Lokal (`/login`, `/app`, `/api/journal/**`):** Tersambung ke Supabase Auth & PostgreSQL 17 lokal (`127.0.0.1:54321`) dengan RLS, `entries`, `entry_continuations`, pencarian `DS-06`, serta `SttProviderAdapter` (`SyntheticSttAdapter`) + `VoiceRecorder` (`source_type: 'voice_transcript'`).
+- **External STT, AI, Export, Account Deletion:** Masih nonaktif (`SyntheticSttAdapter` lokal tanpa panggilan jaringan; `SyntheticCompanion` tetap simulasi lokal).
 
 ### Status Pekerjaan Aktif
-- **Persiapan Dokumentasi `M3 Voice P0` (`DS-04` STT & `Data T09`) Selesai (Tanpa Kode):**
-  - Baseline lokal `DS-04` STT (terpisah dari pemilihan provider AI `M4`, tanpa memilih vendor eksternal), *state machine* izin & cleanup audio, serta matriks uji `Data T09-01–T09-09` dan bukti wajib `G1 (STT)` didokumentasikan di `referensi/M3 Voice P0 & DS-04 STT Specification.md`.
-  - **Keputusan Go/No-Go M3:** **GO** untuk implementasi `M3` lokal/sintetis (`SyntheticSttAdapter` + `MediaRecorder` lifecycle + `T09`); **NO-GO / BLOCKED** untuk provider STT eksternal & audio nyata hingga `G1 (STT)` disetujui.
-  - **Batasan:** `G1–G4` tetap **Belum Dinilai**; dilarang menambah SDK provider, membuat kredensial, mengirim audio nyata, atau deploy.
+- **Implementasi M3 Voice P0 Lokal/Sintetis Selesai & Terverifikasi (`23/23` E2E, `referensi/M3 Verification Evidence (Local).md`):**
+  - `SttProviderAdapter` + `SyntheticSttAdapter` (`id-ID`, 120s / 10 MB, `AbortSignal`, tanpa SDK/jaringan eksternal).
+  - State machine `VoiceRecorder` di `/app` dengan cleanup sinkron (`track.stop()`, `AbortController`, unmount cleanup), pelestarian draf, `review_edit`, dan simpan eksplisit `source_type: 'voice_transcript'`.
+  - Seluruh kasus `Data T09-01–T09-09` lulus di `tests/m3-voice.spec.ts`.
+  - **Batasan Penting:** Uji sintetis membuktikan kontrak lifecycle & cleanup aplikasi, **bukan** akurasi STT nyata, penghapusan provider, atau cakupan perangkat fisik. `DS-04` external provider & `G1–G4` tetap **Belum Dinilai / Blocked**.
 
 ---
 
@@ -88,7 +89,7 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 ### M3 — Voice P0 (Local/Synthetic Baseline Ready; External STT Blocked on `G1`)
 - [x] Simulasi review transkrip lokal di `/` (`SyntheticVoice`, tanpa mikrofon/STT)
 - [x] Baseline lokal `DS-04` STT, *consent/cleanup* lifecycle, dan `Data T09-01–T09-09` ditetapkan di `referensi/M3 Voice P0 & DS-04 STT Specification.md` (*Self-Reviewed*)
-- [ ] Implementasi `SttProviderAdapter` (`SyntheticSttAdapter`), `MediaRecorder` lifecycle, `review_edit`, `source_type: 'voice_transcript'`, dan uji `Data T09` di `/app`
+- [x] Implementasi `SttProviderAdapter` (`SyntheticSttAdapter`), `MediaRecorder` lifecycle, `review_edit`, `source_type: 'voice_transcript'`, dan uji `Data T09-01–T09-09` di `/app` (`tests/m3-voice.spec.ts`)
 - [ ] Penunjukan pemilik `Privacy/Legal`/`UX`/`Operations`, due diligence provider STT, dan persetujuan `G1 (STT)` sebelum audio nyata
 
 ### M4 — AI P0
@@ -113,7 +114,7 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 
 - **Build (`pnpm build`):** ✅ Berhasil (Next.js 16.5.3, TypeScript, static/partial/dynamic routes generated)
 - **Lint (`pnpm lint`):** ✅ 0 error (ESLint 9 / `eslint-config-next`)
-- **E2E (`pnpm test:e2e`):** ✅ **20/20 skenario passing** (`tests/journal.spec.ts`: 12, `tests/synthetic-features.spec.ts`: 4, `tests/m1-auth.spec.ts`: 2, `tests/m2-journal.spec.ts`: 2)
+- **E2E (`pnpm test:e2e`):** ✅ **23/23 skenario passing** (`tests/journal.spec.ts`: 12, `tests/synthetic-features.spec.ts`: 4, `tests/m1-auth.spec.ts`: 2, `tests/m2-journal.spec.ts`: 2, `tests/m3-voice.spec.ts`: 3)
 - **Database (`supabase db reset --local` & `supabase db advisors --local`):** ✅ Sukses (`0000_m1_initial_schema.sql`, `No issues found`), inspeksi katalog & uji isolasi SQL `Data T01–T03` lolos (`ROLLBACK`).
 - **Catatan:** Pengujian di atas hanya memvalidasi lingkungan lokal dengan akun & data sintetis. Ini **bukan** kelulusan gate `G1–G4` atau persetujuan produksi.
 
@@ -121,9 +122,8 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 
 ## 6. NEXT SESSION PRIORITIES
 
-### A. Pekerjaan Implementasi Lokal / Sintetis Berikutnya (`M3 Voice P0` — Local/Synthetic Only)
-1. **Implementasi `M3` Lokal di `/app` (`M3 Voice P0 & DS-04 STT Specification.md`):** Bangun `SttProviderAdapter` + `SyntheticSttAdapter` (tanpa SDK eksternal), lifecycle izin mikrofon/`MediaRecorder`/cleanup (`track.stop()` + `AbortController`), state `review_edit`, simpan `source_type = 'voice_transcript'`, serta jalankan seluruh uji `Data T09-01–T09-09`.
-2. **Persiapan `M4` AI P0 (Dokumentasi):** Selesaikan `DS-03` & `DS-08` sebelum menyentuh integrasi AI.
+### A. Pekerjaan Persiapan & Implementasi Lokal Berikutnya (`M4` AI P0 — Dokumentasi `DS-03` & `DS-08` Terlebih Dahulu)
+1. **Persiapan Dokumentasi `M4 AI P0`:** Selesaikan `DS-03` (konteks L0/L1 minimum, *consent/revoke*, *in-flight* race) dan `DS-08` (taksonomi risiko safety & protokol krisis) sebelum implementasi `M4` lokal/sintetis (`AI-T01–T09`).
 
 ### B. Persiapan Non-Kode & Gate yang Tetap Diblokir (`G1–G4`)
 1. **Tunjuk Pemilik Independen (`Privacy/Legal`, `Safety`, `UX`, `Operations`):** Wajib sebelum `G1` (data/audio nyata), `G2` (AI data nyata), dan `G3/G4` (beta/rilis).

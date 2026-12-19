@@ -130,7 +130,7 @@ test.describe("M1 Hardening: Auth, Session, CSRF, Input Validation, and Mutation
     expect(deletedV3.deleted_at).toBeTruthy();
 
     await pageA.getByRole("button", { name: "Simpan perubahan" }).click();
-    await expect(pageA.getByRole("status")).toContainText("Catatan sudah dihapus sebelumnya.");
+    await expect(pageA.getByRole("status").first()).toContainText("Catatan sudah dihapus sebelumnya.");
     await expect(editBox).toHaveValue("Draf edit yang harus tetap utuh");
 
     // Repeated delete -> idempotent 200 without overwriting deleted_at

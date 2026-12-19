@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  let body: { content?: unknown } = {};
+  let body: { content?: unknown; sourceType?: unknown } = {};
   try {
     body = await request.json();
   } catch {
@@ -49,11 +49,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Isi catatan melebihi batas panjang." }, { status: 400 });
   }
 
+  const sourceType = body.sourceType === undefined ? "text" : body.sourceType;
+  if (sourceType !== "text" && sourceType !== "voice_transcript") {
+    return NextResponse.json({ error: "Tipe sumber catatan tidak valid." }, { status: 400 });
+  }
+
   await ensureProfileAndSettings(auth.supabase, auth.user.id);
 
   const { data, error } = await auth.supabase
     .from("entries")
-    .insert({ user_id: auth.user.id, content, source_type: "text" })
+    .insert({ user_id: auth.user.id, content, source_type: sourceType })
     .select("id, content, source_type, version, created_at, updated_at")
     .single();
 
