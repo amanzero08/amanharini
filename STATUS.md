@@ -14,10 +14,10 @@
 - **External STT, AI, Export, Account Deletion:** Masih nonaktif (`SyntheticSttAdapter` lokal tanpa panggilan jaringan; `SyntheticCompanion` tetap simulasi lokal).
 
 ### Status Pekerjaan Aktif
-- **Audit Kesiapan Terpadu `M6` Selesai (Tanpa Kode — `referensi/M6 Integrated Readiness Audit.md`):**
-  - Audit menyeluruh alur P0, matriks keterlacakan bukti `M0–M5`, rincian penutupan `SR-01–SR-09`, baseline operasional lokal `Plan-01`, checklist `G1–G4`, serta checklist UAT/aksesibilitas non-data-nyata.
-  - **Kesimpulan Kesiapan:** **GO** untuk demonstrasi lokal sintetis (`/` + `/login` + `/app` `M1–M5`, `28/28` E2E); **BLOCKED** untuk data nyata (`G1`), STT/AI eksternal (`G1/G2`), beta (`G3`), operasi produksi/SLO, dan rilis (`G4`).
-  - **Batasan:** Tidak ada perubahan kode aplikasi, dependensi, kredensial, deployment, atau persetujuan `G1–G4`.
+- **Local Synthetic UAT & Accessibility Hardening `M6` Selesai (`31/31` E2E, `referensi/M6 UAT & Accessibility Evidence (Local).md`):**
+  - Perbaikan aksesibilitas & responsif (`globals.css` focus-visible/44px/wrapping, label `<textarea>` edit inline, `aria-live="polite"`, serta `GET/PATCH /api/settings/profile` untuk `display_name`/`timezone`/`locale`).
+  - Uji E2E `tests/m6-uat-a11y.spec.ts` (`375px` & `1280px` zero overflow, 0 unlabeled inputs, keyboard-only journey, profile persistence) lulus; `supabase db advisors` (`No issues found`).
+  - **Jalur Selanjutnya:** Bukan penambahan fitur kode — fokus berikutnya adalah **penunjukan pemilik independen (`Privacy/Legal`, `Safety`, `UX`, `Operations`), parameter `Plan-01`, due diligence provider, review hukum/safety, dan validasi bertahap `G1–G4`**.
 
 ---
 
@@ -106,7 +106,7 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 
 ### M6 — Integrated readiness & MVP release (Local Synthetic Demo Ready; `G1–G4` Blocked)
 - [x] Audit kesiapan terpadu `M0–M5` & matriks keterlacakan bukti (`referensi/M6 Integrated Readiness Audit.md`)
-- [ ] Uji UAT lokal non-data-nyata & audit aksesibilitas (`keyboard`, `aria-live`, kontras, viewport `375px`/`1280px`)
+- [x] Uji UAT lokal non-data-nyata & audit aksesibilitas (`tests/m6-uat-a11y.spec.ts`: `keyboard`, `aria-live`, label, viewport `375px`/`1280px`, profil lokal)
 - [ ] Penunjukan pemilik independen (`Privacy/Legal`, `Safety`, `UX`, `Operations`) & penutupan `SR-02–SR-06, SR-08`
 - [ ] Penilaian dan persetujuan gate `G1–G4` sebelum data nyata, provider eksternal, beta, atau rilis MVP
 
@@ -116,7 +116,7 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 
 - **Build (`pnpm build`):** ✅ Berhasil (Next.js 16.5.3, TypeScript, static/partial/dynamic routes generated)
 - **Lint (`pnpm lint`):** ✅ 0 error (ESLint 9 / `eslint-config-next`)
-- **E2E (`pnpm test:e2e`):** ✅ **28/28 skenario passing** (`tests/journal.spec.ts`: 12, `tests/synthetic-features.spec.ts`: 4, `tests/m1-auth.spec.ts`: 2, `tests/m2-journal.spec.ts`: 2, `tests/m3-voice.spec.ts`: 3, `tests/m4-ai.spec.ts`: 2, `tests/m5-data-rights.spec.ts`: 3)
+- **E2E (`pnpm test:e2e`):** ✅ **31/31 skenario passing** (`journal`: 12, `synthetic-features`: 4, `m1-auth`: 2, `m2-journal`: 2, `m3-voice`: 3, `m4-ai`: 2, `m5-data-rights`: 3, `m6-uat-a11y`: 3)
 - **Database (`supabase db reset --local` & `supabase db advisors --local`):** ✅ Sukses (`0000`, `0001`, `0002`, `No issues found`), inspeksi katalog & uji isolasi/restore SQL `Data T01–T03` & `T12` lolos (`ROLLBACK`).
 - **Catatan:** Pengujian di atas hanya memvalidasi lingkungan lokal dengan akun & data sintetis. Ini **bukan** kelulusan gate `G1–G4` atau persetujuan produksi.
 
@@ -124,13 +124,11 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 
 ## 6. NEXT SESSION PRIORITIES
 
-### A. Pekerjaan Lokal Non-Data-Nyata (`M6` UAT & Aksesibilitas Sintetis)
-1. **Jalankan UAT & Audit Aksesibilitas Lokal (`M6 Integrated Readiness Audit §6`):** Verifikasi navigasi keyboard, fokus terlihat, kontras `WCAG 2.1 AA`, layout mobile `375px`, serta perbaiki jika ada temuan UI/CSS atau tambahkan UI edit `profiles` (`display_name`/`timezone`/`locale`) bila diperlukan.
-
-### B. Persiapan Non-Kode & Gate yang Tetap Diblokir (`G1–G4`)
+### Fokus Utama: Tata Kelola, Review Independen & Validasi Gate `G1–G4` (Bukan Coding Fitur Baru)
 1. **Tunjuk Pemilik Independen (`Privacy/Legal`, `Safety`, `UX`, `Operations`):** Wajib sebelum `G1` (data/audio nyata), `G2` (AI data nyata), dan `G3/G4` (beta/rilis).
-2. **Tutup `SR-02–SR-06, SR-08` & Keputusan `DS-04` External Providers, `DS-07`, `DS-08` Region Help Resources.**
-3. **Larangan Deployment / Audio & Data Pribadi Nyata:** Dilarang memanggil AI/STT eksternal atau deploy sebelum `G1–G4` disetujui.
+2. **Tetapkan Parameter `Plan-01` & Tutup `SR-02–SR-06, SR-08`:** Tentukan wilayah target, perangkat fisik target, kapasitas, anggaran, dan SLO operasional.
+3. **Due Diligence Provider & Review Hukum/Safety (`DS-04`, `DS-07`, `DS-08`):** Verifikasi kontrak no-training AI/STT, sumber bantuan wilayah, dan evaluasi manusia sebelum `G1`/`G2`.
+4. **Larangan Deployment / Data Pribadi Nyata:** Dilarang deploy, mengaktifkan provider eksternal, atau memproses data pribadi nyata sebelum `G1–G4` disetujui.
 
 ---
 

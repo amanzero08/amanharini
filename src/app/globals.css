@@ -15,7 +15,7 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 .shell { max-width: 1100px; min-height: 100dvh; margin: auto; padding: 2rem clamp(1.5rem, 6vw, 5rem); display: flex; flex-direction: column; }
-.header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
 .brand { font-family: Georgia, serif; font-size: 1.6rem; font-weight: 700; letter-spacing: -.05em; }
 .brand span { color: var(--forest); }
 .badge { border: 1px solid #a9b9a8; border-radius: 99px; padding: .45rem .8rem; color: #314a3f; font-size: .75rem; font-weight: 700; }
@@ -40,11 +40,12 @@ textarea { display: block; width: 100%; padding: 1rem; border: 1px solid #899c8e
 .hint { color: #40534a; font-size: .9rem; line-height: 1.5; }
 .primary, .secondary, .entry button { padding: .8rem 1.1rem; border: 1px solid var(--forest); border-radius: .6rem; font: inherit; font-weight: 700; cursor: pointer; }
 .primary { background: var(--forest); color: white; }
-.primary:disabled { opacity: .55; cursor: not-allowed; }
+.primary:disabled, .secondary:disabled, .entry button:disabled { opacity: .55; cursor: not-allowed; }
 .secondary, .entry button { background: transparent; color: var(--forest); }
-button:focus-visible, textarea:focus-visible, input:focus-visible, .entry:focus { outline: 3px solid #b38314; outline-offset: 3px; }
+button:focus-visible, textarea:focus-visible, input:focus-visible, summary:focus-visible, .entry:focus { outline: 3px solid #b38314; outline-offset: 3px; }
+summary { cursor: pointer; font-weight: 700; padding: .4rem 0; }
 .search label { display: block; margin: 2rem 0 .6rem; font-weight: 700; }
-.search input { width: 100%; padding: .8rem 1rem; border: 1px solid #899c8e; border-radius: .75rem; background: #fffdf8; color: var(--ink); font: inherit; }
+input:not([type="checkbox"]) { width: 100%; min-height: 44px; padding: .8rem 1rem; border: 1px solid #899c8e; border-radius: .75rem; background: #fffdf8; color: var(--ink); font: inherit; }
 .entry-list { display: grid; gap: 1rem; padding: 0; list-style: none; }
 .entry { padding: 1.25rem; border: 1px solid #d3dace; border-radius: .75rem; background: #fffdf8; }
 .entry p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }

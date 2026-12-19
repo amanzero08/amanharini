@@ -65,7 +65,7 @@ export default function LoginPage() {
           <input id="auth-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           <label htmlFor="auth-password">Kata sandi</label>
           <input id="auth-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
-          {message && <p className="status" role="status">{message}</p>}
+          <p className="status" role="status" aria-live="polite">{message}</p>
           <button className="primary" type="submit" disabled={pending || !email.trim() || password.length < 6}>
             {pending ? "Memproses…" : mode === "signin" ? "Masuk" : "Daftar"}
           </button>{" "}

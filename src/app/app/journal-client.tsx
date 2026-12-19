@@ -35,15 +35,26 @@ export type ReflectionRecord = {
   created_at: string;
 };
 
+export type ProfileRecord = {
+  display_name: string | null;
+  timezone: string | null;
+  locale: string | null;
+};
+
 export function JournalClient({
   initialEntries,
   initialAiEnabled,
+  initialProfile,
 }: {
   initialEntries: EntryRecord[];
   initialAiEnabled: boolean;
+  initialProfile: ProfileRecord;
 }) {
   const [entries, setEntries] = useState<EntryRecord[]>(initialEntries);
   const [aiEnabled, setAiEnabled] = useState(initialAiEnabled);
+  const [displayName, setDisplayName] = useState(initialProfile.display_name ?? "");
+  const [timezone, setTimezone] = useState(initialProfile.timezone ?? "Asia/Jakarta");
+  const [locale, setLocale] = useState(initialProfile.locale ?? "id-ID");
   const [reflections, setReflections] = useState<ReflectionRecord[]>([]);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiFailedKey, setAiFailedKey] = useState<string | null>(null);
@@ -387,9 +398,31 @@ export function JournalClient({
     }
   }
 
+  async function handleSaveProfile(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const res = await fetch("/api/settings/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ displayName, timezone, locale }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setMessage(json.error ?? "Gagal memperbarui profil.");
+        return;
+      }
+      setMessage("Pengaturan profil lokal disimpan.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <>
-      {message && <p className="status" role="status">{message}</p>}
+      <p className="status" role="status" aria-live="polite">{message}</p>
 
       {deletionReceipt && (
         <section className="entry" aria-labelledby="m5-deletion-receipt-title">
@@ -417,7 +450,8 @@ export function JournalClient({
           <article className="entry">
             {editing?.kind === "entry" && editing.id === selectedEntry.id ? (
               <form onSubmit={handleEdit}>
-                <textarea rows={3} value={editing.text} onChange={(e) => setEditing({ ...editing, text: e.target.value })} />
+                <label htmlFor="m2-edit-textarea">Edit catatan</label>
+                <textarea id="m2-edit-textarea" rows={3} value={editing.text} onChange={(e) => setEditing({ ...editing, text: e.target.value })} />
                 <button className="primary" type="submit" disabled={busy || !editing.text.trim()}>Simpan perubahan</button>{" "}
                 <button className="secondary" type="button" onClick={() => setEditing(null)}>Batal</button>
               </form>
@@ -437,7 +471,8 @@ export function JournalClient({
               <li key={part.id} className="entry">
                 {editing?.kind === "continuation" && editing.id === part.id ? (
                   <form onSubmit={handleEdit}>
-                    <textarea rows={3} value={editing.text} onChange={(e) => setEditing({ ...editing, text: e.target.value })} />
+                    <label htmlFor="m2-edit-cont-textarea">Edit lanjutan</label>
+                    <textarea id="m2-edit-cont-textarea" rows={3} value={editing.text} onChange={(e) => setEditing({ ...editing, text: e.target.value })} />
                     <button className="primary" type="submit" disabled={busy || !editing.text.trim()}>Simpan perubahan</button>{" "}
                     <button className="secondary" type="button" onClick={() => setEditing(null)}>Batal</button>
                   </form>
@@ -542,7 +577,8 @@ export function JournalClient({
                 <li key={entry.id} className="entry">
                   {editing?.kind === "entry" && editing.id === entry.id ? (
                     <form onSubmit={handleEdit}>
-                      <textarea rows={3} value={editing.text} onChange={(e) => setEditing({ ...editing, text: e.target.value })} />
+                      <label htmlFor="m2-edit-list-textarea">Edit catatan</label>
+                      <textarea id="m2-edit-list-textarea" rows={3} value={editing.text} onChange={(e) => setEditing({ ...editing, text: e.target.value })} />
                       <button className="primary" type="submit" disabled={busy || !editing.text.trim()}>Simpan perubahan</button>{" "}
                       <button className="secondary" type="button" onClick={() => setEditing(null)}>Batal</button>
                     </form>
@@ -576,6 +612,19 @@ export function JournalClient({
               </button>
               <p className="hint">File hasil unduhan bersifat sensitif dan menjadi tanggung jawab perangkat Anda.</p>
             </div>
+
+            <details>
+              <summary>Pengaturan Profil (Lokal)</summary>
+              <form onSubmit={handleSaveProfile}>
+                <label htmlFor="m6-display-name">Nama tampilan (opsional)</label>
+                <input id="m6-display-name" type="text" maxLength={80} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+                <label htmlFor="m6-timezone">Zona waktu (IANA)</label>
+                <input id="m6-timezone" type="text" value={timezone} onChange={(e) => setTimezone(e.target.value)} />
+                <label htmlFor="m6-locale">Bahasa / Locale</label>
+                <input id="m6-locale" type="text" value={locale} onChange={(e) => setLocale(e.target.value)} />
+                <button className="secondary" type="submit" disabled={busy}>Simpan profil</button>
+              </form>
+            </details>
 
             <details>
               <summary>Hapus akun dan data</summary>
