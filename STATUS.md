@@ -1,7 +1,7 @@
 # STATUS.md — amanharini
 
 **Last Updated:** 2026-12-19  
-**Current Milestone:** M5 — Data Rights & Operations (Local/Synthetic Implemented & Verified; Real-Data & Prod Ops Blocked)  
+**Current Milestone:** M6 — Integrated Readiness Audit Completed (Local Synthetic Demo Ready; `G1–G4` Remain Blocked)  
 **Acuan Utama:** `referensi/Implementation & Release Plan v.1.2.md` & `referensi/Backlog Implementasi dan Bukti.md`
 
 ---
@@ -14,11 +14,10 @@
 - **External STT, AI, Export, Account Deletion:** Masih nonaktif (`SyntheticSttAdapter` lokal tanpa panggilan jaringan; `SyntheticCompanion` tetap simulasi lokal).
 
 ### Status Pekerjaan Aktif
-- **Implementasi M5 Data Rights & Operations Lokal/Sintetis Selesai & Terverifikasi (`28/28` E2E, `referensi/M5 Verification Evidence (Local).md`):**
-  - Migrasi `0002_m5_data_rights.sql` teruji *upgrade* & *fresh*, `supabase db advisors` (`No issues found`), RPC *snapshot* tunggal `export_user_snapshot`, serta `reconcile_deleted_accounts()` + uji SQL `Data T12` membuktikan data/akun terhapus tidak bangkit saat *restore* backup.
-  - `POST /api/export` (unduhan JSON langsung `amanharini.export.v1`, `no-store`), `POST /api/account/delete` (reautentikasi kata sandi, pencabutan sesi global, hard purge aktif & soft-deleted, `supabaseAdmin` terisolasi server-only), `GET/POST /api/account/deletion-status` (*non-enumerable receipt* + *idempotent retry*), dan `src/lib/telemetry/ops.ts`.
-  - Seluruh kasus `Data T07`, `T08`, `T10` & telemetri lulus di `tests/m5-data-rights.spec.ts`.
-  - **Batasan Penting:** Ini simulasi lokal — bukan bukti penghapusan backup produksi, kesiapan *operations/alerting*, atau persetujuan `G1–G4`.
+- **Audit Kesiapan Terpadu `M6` Selesai (Tanpa Kode — `referensi/M6 Integrated Readiness Audit.md`):**
+  - Audit menyeluruh alur P0, matriks keterlacakan bukti `M0–M5`, rincian penutupan `SR-01–SR-09`, baseline operasional lokal `Plan-01`, checklist `G1–G4`, serta checklist UAT/aksesibilitas non-data-nyata.
+  - **Kesimpulan Kesiapan:** **GO** untuk demonstrasi lokal sintetis (`/` + `/login` + `/app` `M1–M5`, `28/28` E2E); **BLOCKED** untuk data nyata (`G1`), STT/AI eksternal (`G1/G2`), beta (`G3`), operasi produksi/SLO, dan rilis (`G4`).
+  - **Batasan:** Tidak ada perubahan kode aplikasi, dependensi, kredensial, deployment, atau persetujuan `G1–G4`.
 
 ---
 
@@ -105,10 +104,11 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 - [x] Implementasi export langsung (`POST /api/export` + `export_user_snapshot`), account deletion (`POST /api/account/delete` + `deletion-status` + migrasi `0002_m5_data_rights.sql`), telemetri allowlist, dan uji `Data T07/T08/T10/T12` (`tests/m5-data-rights.spec.ts`)
 - [ ] Penunjukan pemilik `Privacy/Legal` & `Operations`, penetapan SLO/alerting produksi, dan review sebelum `G1`/`G3`/`G4`
 
-### M6 — Integrated readiness & MVP release
-- [ ] Integrasi seluruh P0 (`B01–B11`), UX & Product Constitution review
-- [ ] UAT, audit aksesibilitas, keamanan, privasi, safety & performa pada perangkat target
-- [ ] Seluruh gate `G0–G4` dinilai dan keputusan go/no-go tercatat
+### M6 — Integrated readiness & MVP release (Local Synthetic Demo Ready; `G1–G4` Blocked)
+- [x] Audit kesiapan terpadu `M0–M5` & matriks keterlacakan bukti (`referensi/M6 Integrated Readiness Audit.md`)
+- [ ] Uji UAT lokal non-data-nyata & audit aksesibilitas (`keyboard`, `aria-live`, kontras, viewport `375px`/`1280px`)
+- [ ] Penunjukan pemilik independen (`Privacy/Legal`, `Safety`, `UX`, `Operations`) & penutupan `SR-02–SR-06, SR-08`
+- [ ] Penilaian dan persetujuan gate `G1–G4` sebelum data nyata, provider eksternal, beta, atau rilis MVP
 
 ---
 
@@ -124,13 +124,12 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 
 ## 6. NEXT SESSION PRIORITIES
 
-### A. Pekerjaan Persiapan `M6` (Integrated Readiness, Accessibility & Gate Preparation)
-1. **Audit Aksesibilitas & Responsive Web/PWA (`UX §22/24`):** Lakukan pemeriksaan keyboard navigation, `aria-live`, fokus, dan kompatibilitas mobile pada `/app` dan `/login`.
-2. **Persiapan Bukti Gate `G1–G4`:** Kumpulkan paket review untuk pemilik independen.
+### A. Pekerjaan Lokal Non-Data-Nyata (`M6` UAT & Aksesibilitas Sintetis)
+1. **Jalankan UAT & Audit Aksesibilitas Lokal (`M6 Integrated Readiness Audit §6`):** Verifikasi navigasi keyboard, fokus terlihat, kontras `WCAG 2.1 AA`, layout mobile `375px`, serta perbaiki jika ada temuan UI/CSS atau tambahkan UI edit `profiles` (`display_name`/`timezone`/`locale`) bila diperlukan.
 
 ### B. Persiapan Non-Kode & Gate yang Tetap Diblokir (`G1–G4`)
 1. **Tunjuk Pemilik Independen (`Privacy/Legal`, `Safety`, `UX`, `Operations`):** Wajib sebelum `G1` (data/audio nyata), `G2` (AI data nyata), dan `G3/G4` (beta/rilis).
-2. **Selesaikan Keputusan Tersisa (`DS-04` External Providers, `DS-07`, `DS-08` Region Help Resources) & `SR-02–SR-06, SR-08`.**
+2. **Tutup `SR-02–SR-06, SR-08` & Keputusan `DS-04` External Providers, `DS-07`, `DS-08` Region Help Resources.**
 3. **Larangan Deployment / Audio & Data Pribadi Nyata:** Dilarang memanggil AI/STT eksternal atau deploy sebelum `G1–G4` disetujui.
 
 ---
