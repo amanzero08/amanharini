@@ -83,7 +83,7 @@ Rendering| Next.js App Router| Server and client rendering
 Styling| Tailwind CSS| Utility-based styling
 UI Components| shadcn/ui| Reusable accessible components
 Database| Supabase PostgreSQL| Primary relational database
-ORM| Drizzle ORM| Typed database queries and schema
+ORM / Schema| Drizzle Kit / Drizzle ORM| Schema definitions, migrations & type inference (Data API default untuk user-scoped; SR-07)
 Authentication| Supabase Auth| Identity and authentication
 Storage| Supabase Storage| Audio and attachments
 AI| Belum dipilih; evaluasi Gemini dan alternatif| Thoughtful Companion and AI capabilities
@@ -146,7 +146,7 @@ Drizzle menyediakan:
 - Database migrations.
 - Type inference.
 
-Arah DS-01 yang disetujui pengguna: operasi user-scoped memakai Supabase Data API melalui server client dengan sesi pengguna terverifikasi. Drizzle dipakai untuk schema/migration; akses langsung hanya pengecualian terinventarisasi setelah review Security dan pengujian. Roles, grants dan RLS final masih terbuka.
+Keputusan DS-01 baseline M1 (Self-Reviewed, 2026-12-19): operasi user-scoped memakai Supabase Data API melalui server client dengan sesi pengguna terverifikasi (`GRANT SELECT, INSERT, UPDATE` ke `authenticated`, `anon` revoked, RLS `(SELECT auth.uid()) = user_id`, fail-closed JWT). Drizzle Kit dipakai untuk schema/migration; akses langsung hanya pengecualian terinventarisasi setelah review Security dan pengujian (tanpa `service_role` di M1). Independent Security review tetap wajib sebelum `G1`.
 
 Supabase Auth dan Supabase Storage digunakan melalui SDK resmi sesuai kebutuhan.
 
@@ -526,19 +526,18 @@ Alasan:
 - Row-level security.
 - Mature PostgreSQL ecosystem.
 
-8.2 ORM Strategy
+8.2 ORM and Data Access Strategy (SR-07 Aligned)
 
-Drizzle menjadi alat schema dan migration utama. Ini tidak menjadikannya jalur default akses data user-scoped; arah DS-01 memakai Data API melalui server client dengan sesi terverifikasi.
+Supabase Data API melalui server client dengan sesi pengguna terverifikasi adalah jalur **default** untuk seluruh operasi *user-scoped*. Drizzle Kit adalah alat schema dan migration utama, bukan jalur default akses data *user-scoped*.
 
 Drizzle digunakan untuk:
 
 - Schema definitions.
-- Query building.
-- Relations.
 - Type inference.
-- Migrations.
+- Migrations (Drizzle Kit).
+- Query builder hanya pada pengecualian *trusted server/worker* yang terinventarisasi dan telah direview Security (tidak digunakan di M1).
 
-Supabase SDK digunakan untuk Auth, Storage dan Data API user-scoped sesuai desain otorisasi yang ditinjau.
+Supabase SDK digunakan untuk Auth, Storage, dan Data API *user-scoped* sesuai matriks otorisasi `DS-01`.
 
 Database Migration Ownership
 
@@ -562,7 +561,7 @@ Setiap perubahan schema harus:
 
 9. Conceptual Database Schema
 
-Schema berikut adalah ilustrasi konseptual, bukan schema implementasi atau kewajiban membuat tabel. Spesifikasi Data dan DS-02 memandu model final setelah review; captured_at, deleted_at, soft delete, attachments, insights dan tabel fitur mendatang tidak otomatis termasuk P0.
+Schema berikut adalah ilustrasi konseptual, bukan schema implementasi atau kewajiban membuat tabel. Spesifikasi Data, `M1 Implementation Specification.md`, dan keputusan `DS-02` memandu model final: standar kolom waktu dan *soft delete* adalah `created_at`, `updated_at`, `deleted_at` (`timestamptz` UTC server) serta `version` (*optimistic concurrency*) per `SR-09`; attachments, insights dan tabel fitur mendatang tidak otomatis termasuk P0.
 
 9.1 users
 
@@ -613,18 +612,18 @@ Field| Type| Notes
 id| uuid| PK
 user_id| uuid| Owner
 content| text| Original content
-entry_type| text| text / voice_transcript
-captured_at| timestamptz| User capture time
-created_at| timestamptz| System creation time
-updated_at| timestamptz| Last update
-deleted_at| timestamptz| Nullable
+source_type| text| text / voice_transcript
+version| integer| Optimistic concurrency counter (default 1)
+created_at| timestamptz| System creation time (UTC server, tetap saat edit; SR-09)
+updated_at| timestamptz| Last update (UTC server)
+deleted_at| timestamptz| Nullable soft-delete timestamp (30-day TTL per DS-02)
 
 Catatan:
 
 - "content" adalah catatan asli pengguna.
 - AI tidak boleh menimpa field ini.
-- "captured_at" berbeda dari "created_at".
-- Soft delete hanya digunakan apabila diperlukan untuk lifecycle dan recovery yang jelas.
+- "created_at" dan "updated_at" mengikuti waktu server UTC (tidak memakai `captured_at` terpisah pada P0; SR-09).
+- Soft delete menggunakan `deleted_at` (idempotent, 30-day TTL sebelum hard purge per DS-02; tanpa UI trash P0).
 - Permintaan penghapusan permanen harus memiliki proses yang terdefinisi.
 
 9.5 entry_continuations
@@ -750,8 +749,7 @@ auth.users
 
 Index awal yang direkomendasikan:
 
-- "entries(user_id, captured_at DESC)"
-- "entries(user_id, created_at DESC)"
+- "entries(user_id, created_at DESC, id DESC) WHERE deleted_at IS NULL" (SR-09)
 - "entry_continuations(entry_id, created_at)"
 - "entry_attachments(entry_id)"
 - "ai_reflections(user_id, created_at DESC)"

@@ -2,12 +2,12 @@
 
 **Version:** 1.0  
 **Date:** 2026-12-18  
-**Status:** Proposed — arah produk disetujui pengguna; review lintas fungsi dan seluruh gate belum dinilai  
+**Status:** Partially Closed (Self-Reviewed M0/G0) — `M1` core owners, `DS-01`, `DS-02`, `DS-06`, `SR-07`, `SR-09`, dan `G0` (*Synthetic Only*) disetujui secara *self-review*; gate `G1–G4` dan review lintas fungsi independen masih terbuka  
 **Acuan:** PRD v.1.2; UX v.1.2; Blueprint v1.2; Database Specification v.1.2; AI Specification v.1.1; Implementation & Release Plan v.1.1; Constitution v.1.0.
 
 ## 1. Status dan batas
 
-Pengguna menyetujui pilihan utama dan rekomendasi yang dibahas. Ini dukungan arah, bukan bukti konfigurasi aman, provider terpilih, kewajiban hukum terpenuhi, atau persetujuan reviewer domain. Bila pilihan belum spesifik dalam sumber, jangan mengada-adakan keputusan. Dokumen ini adalah catatan review dan backlog pendamping, bukan perubahan sepihak terhadap Constitution atau PRD. Versi sebelumnya dipertahankan. Belum ada kode, migration, tes operasional, tanggal rilis, estimasi, atau penanggung jawab aktual yang dibuktikan.
+Pengguna menyetujui pilihan utama dan rekomendasi yang dibahas. Pada 2026-12-19, pemilik inti `M1` (`Product`, `Engineering`, `Security`, `Data`) ditunjuk sebagai proyek solo (*self-review*), keputusan baseline `DS-01`, `DS-02`, dan `DS-06` diselesaikan secara *self-review*, serta **`G0` disetujui (Self-Reviewed — Synthetic Only)**. Namun, `G1–G4` belum dinilai, dan peran `Privacy/Legal`, `Safety`, `UX`, serta `Operations` belum ditunjuk. Ini bukan bukti konfigurasi aman produksi, provider terpilih, atau persetujuan reviewer domain independen. Bila pilihan belum spesifik dalam sumber, jangan mengada-adakan keputusan. Dokumen ini adalah catatan review dan backlog pendamping, bukan perubahan sepihak terhadap Constitution atau PRD. Versi sebelumnya dipertahankan. Belum ada kode backend, migration resmi, atau tes operasional produksi yang dibuktikan.
 
 Review membandingkan scope P0 dan AI-D01–D07 pada enam acuan, dengan temuan terarah berikut. Ini bukan audit menyeluruh setiap baris maupun validasi lintas fungsi. Nomor baris mengacu pada versi acuan di atas dan dapat berubah pada revisi baru.
 
@@ -15,15 +15,29 @@ Review membandingkan scope P0 dan AI-D01–D07 pada enam acuan, dengan temuan te
 
 | ID | Lokasi dan temuan | Dampak | Usulan / status |
 |---|---|---|---|
-| SR-01 | Blueprint §7.7 baris 503–507 menyatakan PostgreSQL FTS cukup untuk MVP; §20.1 baris 1397–1401 dan Data §5 baris 121 menyatakan kecocokan kata/frasa belum terbukti. | FTS dipilih tanpa memenuhi frasa dan bahasa. | Revisi §7.7: FTS kandidat saja; sepakati aturan dan jalankan T06. Terbuka, Product + Engineering. |
+| SR-01 | Blueprint §7.7 baris 503–507 menyatakan PostgreSQL FTS cukup untuk MVP; §20.1 baris 1397–1401 dan Data §5 baris 121 menyatakan kecocokan kata/frasa belum terbukti. | FTS dipilih tanpa memenuhi frasa dan bahasa. | **Decision Settled (`DS-06`), Docs Pending:** Semantik search `DS-06` ditetapkan (frasa literal + kata tanpa stemming agresif; dataset uji `Data T06` disiapkan); tetap **Open** hingga `Blueprint §7.7` direvisi dan `T06` dijalankan. |
 | SR-02 | UX S-14 baris 310 menjanjikan JSON; PRD FR-13 baris 1019–1021 hanya menyarankan JSON; Data §6.4 dan Plan §4 menyatakan format belum final. | Copy mendahului keputusan format, snapshot dan retensi. | JSON terstruktur arah yang direkomendasikan; jangan terbitkan sebagai janji sampai format dan tes disetujui. |
 | SR-03 | PRD §7.1 baris 197 menyebut tanpa pembatasan usia; UX D-09 dan Plan DS-07 menyatakan usia serta dasar hukum terbuka. | Klaim akses semua usia bisa bertentangan dengan kebijakan dan keselamatan anak. | Revisi klaim menjadi aspirasi inklusif yang tunduk pada review Privacy/Legal; jangan menetapkan batas tanpa wilayah dan dasar hukum. |
 | SR-04 | UX §20 baris 425 mencantumkan explore/connect tanpa batas P0; AI §3.1 baris 41 mengecualikan explore mendalam dan connect lintas catatan; PRD §15.5 membatasi konteks. | Mode disalahartikan sebagai fitur P0 lintas entry atau refleksi mendalam. | Perjelas acknowledge/support dan refleksi ringan sesuai AI §3; explore mendalam dan connect lintas entry bukan P0. |
 | SR-05 | Blueprint §7.7 baris 503 menyertakan date filtering tanpa fase; §20.1 dan PRD §12.2 menempatkannya P1. Blueprint §7.4 menyebut insights/periodic reflections tanpa fase; Data §2 mengecualikan tabel insight MVP. | Scope creep dan data turunan tidak diperlukan. | Labeli capability P1/future; jangan membuat tabel atau endpoint hanya karena contoh. |
 | SR-06 | AI Specification baris 8, 31, 157 merujuk PRD/UX/Blueprint/Data v1.1; Data §1.1 baris 23 juga merujuk PRD v1.1. | Pembaca dapat memakai acuan usang meskipun keputusan utama sejalan. | Perbarui referensi aktif pada revisi berikutnya; pertahankan histori. |
-| SR-07 | Blueprint §8.2 baris 531–541 menyebut Drizzle primary ORM dan SDK hanya Auth/Storage; §11.3 juga menawarkan Data API, sementara Data §4.1 dan Plan DS-01 sebelumnya terbuka. | Koneksi langsung disalahartikan sebagai default dan konteks RLS terlewati. | Arah DS-01 di §3: Data API user-scoped default; Drizzle schema/migration dan pengecualian terkontrol. Revisi sumber setelah review. |
+| SR-07 | Blueprint §8.2 baris 531–541 menyebut Drizzle primary ORM dan SDK hanya Auth/Storage; §11.3 juga menawarkan Data API, sementara Data §4.1 dan Plan DS-01 sebelumnya terbuka. | Koneksi langsung disalahartikan sebagai default dan konteks RLS terlewati. | **Closed (Self-Reviewed, 2026-12-19):** DS-01 menetapkan Supabase Data API *user-scoped* sebagai default dan Drizzle Kit untuk schema/migration; Blueprint v1.3 §4.1, §4.2, §8.2 telah direvisi. (Catatan: `SR-07` terpisah dari keputusan produk `DS-07` yang masih terbuka.) |
 | SR-08 | PRD §15.4 baris 1123 mengajak bercerita lebih jauh; P0 tidak menyediakan thread (FR-09), AI §3.1 melarang pertanyaan untuk mempertahankan pengguna. | Contoh menjanjikan interaksi yang tidak tersedia. | Ubah contoh tanpa ajakan percakapan berlanjut atau tandai non-P0; uji UX writing. |
-| SR-09 | Blueprint §9.4 memakai captured_at/deleted_at; Data §3.1 mengusulkan created_at/updated_at dan soft delete belum diputuskan. | Potensi migration, timeline dan lifecycle tidak konsisten. | Tetapkan model melalui DS-02; jelaskan contoh Blueprint bukan schema final; jangan asumsikan soft delete. |
+| SR-09 | Blueprint §9.4 memakai captured_at/deleted_at; Data §3.1 mengusulkan created_at/updated_at dan soft delete belum diputuskan. | Potensi migration, timeline dan lifecycle tidak konsisten. | **Closed (Self-Reviewed, 2026-12-19):** DS-02 menetapkan standar `created_at`, `updated_at`, `deleted_at` (`timestamptz` UTC) dan `version`; Blueprint v1.3 §9, §9.4, §10.1 telah diselaraskan. |
+
+### Tracker Status Penutupan Semantic Review (`SR-01–SR-09`)
+
+| ID | Decision Settled | Reference Docs Updated | Cross-Doc Review Completed | Formally Closed | Reviewer & Catatan |
+|---|---|---|---|---|---|
+| **SR-01** | **Yes (`DS-06`)** | No (`Blueprint §7.7`) | No | **Open** | Keputusan `DS-06` & dataset `Data T06` siap; revisi `Blueprint §7.7` & uji `T06` diperlukan untuk menutup |
+| **SR-02** | No | No | No | **Open** | Terkait `DS-05` (export JSON) |
+| **SR-03** | No | No | No | **Open** | Terkait `DS-07` (usia & dasar hukum — **berbeda dari `SR-07`**) |
+| **SR-04** | No | No | No | **Open** | Terkait batas mode AI P0 (`UX §20` vs `AI §3.1`) |
+| **SR-05** | No | No | No | **Open** | Scope P1 date filtering & insights |
+| **SR-06** | No | No | No | **Open** | Pembaruan referensi versi di `AI Spec` & `Data Spec` |
+| **SR-07** | **Yes (`DS-01`)** | **Yes (`Blueprint v1.3 §4, §8.2`)** | **Yes (Self-Reviewed)** | **Closed (Self-Reviewed, 2026-12-19)** | Solo Maintainer; terpisah dari `DS-07` yang masih terbuka |
+| **SR-08** | No | No | No | **Open** | Contoh prompt percakapan `PRD §15.4` |
+| **SR-09** | **Yes (`DS-02`)** | **Yes (`Blueprint v1.3 §9, §10.1`)** | **Yes (Self-Reviewed)** | **Closed (Self-Reviewed, 2026-12-19)** | Solo Maintainer; selaras dengan `Data Spec §3.1` |
 
 ### Pemeriksaan keputusan dan cakupan
 
@@ -47,7 +61,7 @@ Sebelum finalisasi: Engineering + Security menetapkan daftar operasi, peran efek
 
 ## 4. Rekomendasi lanjutan dan keputusan belum final
 
-- **Lifecycle/deletion (DS-02/05):** arah minimisasi dan penghapusan turunan yang bergantung pada sumber; tentukan bersama Product + Data + Privacy/Legal cakupan parent/continuation/AI, export yang sudah dibuat, provider, backup, status setelah logout dan rekonsiliasi restore. Belum menetapkan SLA, TTL, soft delete atau pengecualian legal.
+- **Lifecycle/deletion (DS-02/05):** `DS-02` menetapkan baseline *soft delete* dengan **TTL 30 hari** sebelum *hard purge* (tanpa UI trash P0), *optimistic concurrency* `version`, `AI-D07` *stale* tanpa regenerasi, dan rekonsiliasi backup minimal (*Self-Reviewed*, 2026-12-19). Tetap memerlukan review **Privacy/Legal** independen sebelum `G1` (data nyata) serta detail operasional `DS-05` pada M5.
 - **AI/STT (DS-04):** evaluasi Gemini dan alternatif secara sintetis melalui adapter; pilih AI dan STT secara terpisah berdasarkan kualitas, safety, lokasi, subprocessor, kontrak, retention/deletion dan biaya. No-training data pengguna MVP harus dibuktikan untuk konfigurasi AI; jangan mengasumsikan kebijakan STT. Data nyata ke masing-masing provider hanya setelah gate relevan.
 - **Search (DS-06):** mulai dengan pencarian non-AI pada teks asli dan continuation milik sendiri. Tetapkan pencocokan kata/frasa, case, tanda baca, normalisasi, bahasa, pagination dan uji contoh Indonesia; FTS kandidat, bukan jaminan. Tidak log query/snippet.
 - **Safety (DS-08):** jangan aktifkan AI untuk data nyata sebelum Safety, Legal dan Product menyetujui protokol, fallback, sumber bantuan per wilayah, pelaporan dan evaluasi; disclaimer tidak cukup. Tidak memindai jurnal pada save saja.
@@ -75,4 +89,4 @@ Semua kriteria adalah rencana; bukan hasil pengujian. Data nyata non-AI, STT, AI
 1. Review Product/UX atas SR-02–05/08 dan Product/Engineering/Security atas DS-01 serta SR-01/07/09; catat persetujuan atau revisi.
 2. Review Privacy/Legal dan Operations atas lifecycle, usia, penyedia, retention dan mekanisme status; Safety memimpin protokol dan evaluasi AI.
 3. Revisi dokumen sumber secara bernomor, perbarui referensi aktif dan jangan mengubah histori; setelah itu ulangi review semantik dan keterlacakan seluruh P0 bersama pemilik domain.
-4. Lampirkan bukti bertanggal, build, lingkungan, konfigurasi, reviewer, hasil, temuan dan tindak lanjut pada setiap gate. Semua gate saat ini belum dinilai.
+4. Lampirkan bukti bertanggal, build, lingkungan, konfigurasi, reviewer, hasil, temuan dan tindak lanjut pada setiap gate. **`G0` telah disetujui secara *self-review* (*Synthetic Only*) pada 2026-12-19; `G1–G4` tetap belum dinilai.**
