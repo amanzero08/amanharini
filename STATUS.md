@@ -1,7 +1,7 @@
 # STATUS.md — amanharini
 
 **Last Updated:** 2026-12-19  
-**Current Milestone:** M3 — Voice P0 (Local/Synthetic Implemented & Verified; External STT & `G1–G4` Remain Blocked)  
+**Current Milestone:** M4 — AI P0 (Local/Synthetic Implemented & Verified; External AI & `G1–G4` Remain Blocked)  
 **Acuan Utama:** `referensi/Implementation & Release Plan v.1.2.md` & `referensi/Backlog Implementasi dan Bukti.md`
 
 ---
@@ -14,11 +14,11 @@
 - **External STT, AI, Export, Account Deletion:** Masih nonaktif (`SyntheticSttAdapter` lokal tanpa panggilan jaringan; `SyntheticCompanion` tetap simulasi lokal).
 
 ### Status Pekerjaan Aktif
-- **Persiapan Dokumentasi `M4 AI P0` (`DS-03`, `DS-04` AI, `DS-08`, `AI-T01–T09`) Selesai (Tanpa Kode):**
-  - Baseline lokal `DS-03` (consent/revoke, `L0/L1` maks `12.000` karakter, lineage `source_version` & `is_stale`, *in-flight* race), evaluasi provider `DS-04` AI (tanpa memilih vendor final), taksonomi & rubrik safety `DS-08`, serta matriks uji `AI-T01–T09` didokumentasikan di `referensi/M4 AI P0 & Safety Specification (DS-03, DS-04 AI, DS-08).md`.
-  - `SR-04` & `SR-08` diperbarui menjadi *Docs Aligned* (keputusan & revisi teks di `UX v1.3 §20` dan `PRD v1.3 §15.4` selesai; penutupan formal menunggu pemilik `UX` independen).
-  - **Kesimpulan Go/No-Go M4:** **GO** untuk implementasi `M4` lokal/sintetis (`SyntheticAiAdapter` + `ai_reflections` + `AI-T01–T09`); **NO-GO / BLOCKED** untuk provider AI eksternal maupun pemrosesan data nyata (`G2`).
-  - **Batasan:** `G1–G4` tetap **Belum Dinilai**; dilarang menambah SDK AI, membuat kredensial, memanggil provider eksternal, atau deploy.
+- **Implementasi M4 AI P0 Lokal/Sintetis Selesai & Terverifikasi (`25/25` E2E, `referensi/M4 Verification Evidence (Local).md`):**
+  - Migrasi forward-only `0001_m4_ai_reflections.sql` teruji *upgrade* & *fresh*, `supabase db advisors` (`No issues found`), trigger `SECURITY INVOKER` (`enforce_ai_reflection_fields`, `mark_ai_reflections_stale`), serta `UNIQUE (user_id, entry_id, idempotency_key)`.
+  - `AiProviderAdapter` + `SyntheticAiAdapter` server-only, `/api/settings/ai`, `/api/journal/[id]/reflection` (verifikasi ulang pasca-generasi sebelum simpan, `L0/L1` maks `12.000` karakter, sanitasi output, *safety fallback*), dan kontrol `/app`.
+  - Seluruh kasus sintetis `AI-T01–T09` lulus di `tests/m4-ai.spec.ts`.
+  - **Batasan Penting:** Uji sintetis memvalidasi *orchestration* & *lifecycle* saja — **bukan** kualitas AI, *safety* produksi, kepatuhan provider, atau izin data nyata. `G1–G4` tetap **Belum Dinilai / Blocked**.
 
 ---
 
@@ -79,7 +79,7 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 - [x] Model & migration awal (`src/db/schema.ts` → `supabase/migrations/0000_m1_initial_schema.sql`: `entries`, `entry_continuations`, `profiles`, `user_settings`)
 - [x] *Column-level grants*, trigger `SECURITY INVOKER` (`version`, timestamp, `deleted_at`), dan RLS `TO authenticated`
 - [x] Uji migrasi *fresh* (`supabase db reset --local`), `supabase db advisors` (`No issues found`), dan isolasi A/B/`anon` (`Data T01–T03` SQL + E2E)
-- [ ] Uji migrasi *upgrade* (forward-only dari baseline ke revisi berikutnya) & verifikasi staging sebelum `G1`
+- [x] Uji migrasi *upgrade* (forward-only dari baseline ke `0001_m4_ai_reflections.sql`) teruji lokal; verifikasi staging wajib sebelum `G1`
 
 ### M2 — Journal core (Local/Synthetic Verified)
 - [x] Prototipe UX *in-memory* (`/`) dan workspace terautentikasi (`/app`) terpisah
@@ -96,7 +96,7 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 ### M4 — AI P0 (Local/Synthetic Baseline Ready; External AI & `G2` Blocked)
 - [x] Simulasi respons tetap lokal di `/` (`SyntheticCompanion`, bukan AI/provider)
 - [x] Baseline lokal `DS-03`, `DS-04` AI adapter, `DS-08` safety taxonomy, dan `AI-T01–T09` ditetapkan di `referensi/M4 AI P0 & Safety Specification (DS-03, DS-04 AI, DS-08).md` (*Self-Reviewed*)
-- [ ] Implementasi migrasi `ai_reflections`, `AiProviderAdapter` (`SyntheticAiAdapter`), context builder `L0/L1`, kontrol `ai_enabled`/revoke/race, dan uji `AI-T01–T09` di `/app`
+- [x] Implementasi migrasi `ai_reflections`, `AiProviderAdapter` (`SyntheticAiAdapter`), context builder `L0/L1`, kontrol `ai_enabled`/revoke/race, dan uji `AI-T01–T09` di `/app` (`tests/m4-ai.spec.ts`)
 - [ ] Penunjukan pemilik `Privacy/Legal` & `Safety`, evaluasi provider AI nyata, uji manusia, dan persetujuan `G2` sebelum data nyata
 
 ### M5 — Data rights & operations
@@ -115,7 +115,7 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 
 - **Build (`pnpm build`):** ✅ Berhasil (Next.js 16.5.3, TypeScript, static/partial/dynamic routes generated)
 - **Lint (`pnpm lint`):** ✅ 0 error (ESLint 9 / `eslint-config-next`)
-- **E2E (`pnpm test:e2e`):** ✅ **23/23 skenario passing** (`tests/journal.spec.ts`: 12, `tests/synthetic-features.spec.ts`: 4, `tests/m1-auth.spec.ts`: 2, `tests/m2-journal.spec.ts`: 2, `tests/m3-voice.spec.ts`: 3)
+- **E2E (`pnpm test:e2e`):** ✅ **25/25 skenario passing** (`tests/journal.spec.ts`: 12, `tests/synthetic-features.spec.ts`: 4, `tests/m1-auth.spec.ts`: 2, `tests/m2-journal.spec.ts`: 2, `tests/m3-voice.spec.ts`: 3, `tests/m4-ai.spec.ts`: 2)
 - **Database (`supabase db reset --local` & `supabase db advisors --local`):** ✅ Sukses (`0000_m1_initial_schema.sql`, `No issues found`), inspeksi katalog & uji isolasi SQL `Data T01–T03` lolos (`ROLLBACK`).
 - **Catatan:** Pengujian di atas hanya memvalidasi lingkungan lokal dengan akun & data sintetis. Ini **bukan** kelulusan gate `G1–G4` atau persetujuan produksi.
 
@@ -123,8 +123,8 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 
 ## 6. NEXT SESSION PRIORITIES
 
-### A. Pekerjaan Implementasi Lokal / Sintetis Berikutnya (`M4 AI P0` — Local/Synthetic Only)
-1. **Implementasi `M4` Lokal di `/app` (`M4 AI P0 & Safety Specification`):** Tambah migrasi forward-only `ai_reflections` (sekalian uji *upgrade migration* `Data T12`), bangun `AiProviderAdapter` + `SyntheticAiAdapter`, context builder `L0/L1`, kontrol `ai_enabled` / revoke / `is_stale` / *in-flight* race, dan uji `AI-T01–T09`.
+### A. Pekerjaan Persiapan & Implementasi Lokal Berikutnya (`M5` Data Rights & Operations — Dokumentasi `DS-05` Terlebih Dahulu)
+1. **Persiapan Dokumentasi `M5`:** Selesaikan `DS-05` (format export JSON dengan/tanpa AI, *account deletion* idempotent & *re-auth*, TTL/cleanup arsip, serta rekonsiliasi backup) sebelum implementasi `M5` lokal.
 
 ### B. Persiapan Non-Kode & Gate yang Tetap Diblokir (`G1–G4`)
 1. **Tunjuk Pemilik Independen (`Privacy/Legal`, `Safety`, `UX`, `Operations`):** Wajib sebelum `G1` (data/audio nyata), `G2` (AI data nyata), dan `G3/G4` (beta/rilis).

@@ -21,12 +21,15 @@ async function ProtectedJournalContent() {
   }
 
   await ensureProfileAndSettings(auth.supabase, auth.user.id);
-  const { data: entries } = await auth.supabase
-    .from("entries")
-    .select("id, content, source_type, version, created_at, updated_at")
-    .is("deleted_at", null)
-    .order("created_at", { ascending: false })
-    .order("id", { ascending: false });
+  const [{ data: entries }, { data: settings }] = await Promise.all([
+    auth.supabase
+      .from("entries")
+      .select("id, content, source_type, version, created_at, updated_at")
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false }),
+    auth.supabase.from("user_settings").select("ai_enabled").eq("user_id", auth.user.id).maybeSingle(),
+  ]);
 
   return (
     <section className="workspace" aria-labelledby="app-title">
@@ -35,7 +38,7 @@ async function ProtectedJournalContent() {
       <form action={signOut}>
         <button className="secondary" type="submit">Keluar</button>
       </form>
-      <JournalClient initialEntries={entries ?? []} />
+      <JournalClient initialEntries={entries ?? []} initialAiEnabled={settings?.ai_enabled ?? false} />
     </section>
   );
 }

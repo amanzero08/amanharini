@@ -79,3 +79,38 @@ export const entryContinuations = pgTable(
       .where(sql`${table.deletedAt} IS NULL`),
   ]
 );
+
+export const aiReflections = pgTable(
+  "ai_reflections",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .default(sql`auth.uid()`),
+    entryId: uuid("entry_id").notNull(),
+    idempotencyKey: text("idempotency_key").notNull(),
+    content: text("content").notNull(),
+    responseType: text("response_type").notNull().default("reflection"),
+    sourceVersion: text("source_version").notNull(),
+    isStale: boolean("is_stale").notNull().default(false),
+    provider: text("provider").notNull(),
+    model: text("model").notNull(),
+    promptVersion: text("prompt_version").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.entryId, table.userId],
+      foreignColumns: [entries.id, entries.userId],
+      name: "ai_reflections_entry_user_fk",
+    }),
+    unique("ai_reflections_user_entry_idempotency_unique").on(table.userId, table.entryId, table.idempotencyKey),
+    check("ai_reflections_content_non_empty", sql`length(trim(${table.content})) > 0`),
+    check("ai_reflections_idempotency_non_empty", sql`length(trim(${table.idempotencyKey})) > 0`),
+    check("ai_reflections_response_type_valid", sql`${table.responseType} IN ('reflection', 'safety_fallback')`),
+    index("ai_reflections_entry_user_created_idx")
+      .on(table.entryId, table.userId, table.createdAt.desc(), table.id.desc())
+      .where(sql`${table.deletedAt} IS NULL`),
+  ]
+);
