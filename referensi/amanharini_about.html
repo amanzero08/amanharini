@@ -1,0 +1,2618 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a2420">
+<title>amanharini — Product Constitution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest-hope: #2F5D50;
+    --growing-leaf: #7FA75A;
+    --morning-light: #E6B84A;
+    --soft-paper: #F7F3EB;
+    --soft-paper-dark: #EDE7D9;
+    --deep-reflection: #22312B;
+    --warm-shadow: rgba(34, 49, 43, 0.15);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: #1a2420;
+    font-family: 'Inter', sans-serif;
+    color: var(--deep-reflection);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior: none;
+    touch-action: pan-y;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at top, rgba(47, 93, 80, 0.3) 0%, transparent 50%),
+      radial-gradient(ellipse at bottom, rgba(127, 167, 90, 0.15) 0%, transparent 50%),
+      linear-gradient(135deg, #1a2420 0%, #0f1713 100%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Magazine Reader Container */
+  .reader {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--morning-light), var(--growing-leaf));
+    z-index: 100;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 8px rgba(230, 184, 74, 0.4);
+  }
+
+  /* Pages viewport */
+  .pages-viewport {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .pages-track {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Individual page */
+  .page {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--soft-paper);
+    transform-origin: left center;
+    transition: transform 0.55s cubic-bezier(0.645, 0.045, 0.355, 1),
+                opacity 0.55s cubic-bezier(0.645, 0.045, 0.355, 1);
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+  }
+
+  .page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(127, 167, 90, 0.03) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(230, 184, 74, 0.03) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .page::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(34, 49, 43, 0.008) 2px,
+        rgba(34, 49, 43, 0.008) 3px
+      );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Page shadow effect during flip */
+  .page-shadow {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 40px;
+    height: 100%;
+    background: linear-gradient(to left, rgba(0,0,0,0.15), transparent);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s;
+    z-index: 5;
+  }
+
+  .page.flipping .page-shadow {
+    opacity: 1;
+  }
+
+  .page-content {
+    position: relative;
+    height: 100%;
+    padding: calc(60px + var(--safe-top)) 28px calc(100px + var(--safe-bottom));
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 2;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .page-content::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Page number */
+  .page-number {
+    position: absolute;
+    bottom: calc(55px + var(--safe-bottom));
+    right: 28px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 12px;
+    color: var(--forest-hope);
+    letter-spacing: 2px;
+    z-index: 3;
+    opacity: 0.7;
+  }
+
+  .page-number.left {
+    right: auto;
+    left: 28px;
+  }
+
+  /* Running header */
+  .running-header {
+    position: absolute;
+    top: calc(28px + var(--safe-top));
+    left: 28px;
+    right: 28px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 8px;
+    font-weight: 500;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--forest-hope);
+    opacity: 0.5;
+    z-index: 3;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .running-header::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--forest-hope);
+    opacity: 0.3;
+    margin: 0 12px;
+  }
+
+  /* Typography */
+  h1, h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    color: var(--deep-reflection);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    font-weight: 400;
+    font-size: 28px;
+    color: var(--forest-hope);
+    margin-bottom: 18px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  h3 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 500;
+    font-size: 11px;
+    color: var(--forest-hope);
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    margin-bottom: 10px;
+    margin-top: 24px;
+  }
+
+  h4 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--deep-reflection);
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  p {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--deep-reflection);
+    margin-bottom: 12px;
+    font-weight: 300;
+  }
+
+  .lead {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--forest-hope);
+    margin-bottom: 18px;
+    font-weight: 400;
+  }
+
+  .section-label {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 9px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--forest-hope);
+    margin-bottom: 16px;
+    opacity: 0.7;
+  }
+
+  /* Cover */
+  .cover {
+    background: linear-gradient(135deg, var(--forest-hope) 0%, #1f4438 100%);
+    color: var(--soft-paper);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: calc(40px + var(--safe-top)) 28px calc(40px + var(--safe-bottom));
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -30%;
+    right: -30%;
+    width: 80%;
+    height: 120%;
+    background: radial-gradient(circle, rgba(230, 184, 74, 0.15) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .cover::after {
+    content: '';
+    position: absolute;
+    bottom: -20%;
+    left: -20%;
+    width: 60%;
+    height: 80%;
+    background: radial-gradient(circle, rgba(127, 167, 90, 0.1) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .cover-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .cover-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    color: var(--soft-paper);
+  }
+
+  .cover-issue {
+    text-align: right;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 8px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(247, 243, 235, 0.7);
+    line-height: 1.8;
+  }
+
+  .cover-center {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 20px 0;
+  }
+
+  .cover-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--soft-paper);
+    margin-bottom: 20px;
+  }
+
+  .cover-title em {
+    font-style: italic;
+    color: var(--morning-light);
+    font-weight: 400;
+  }
+
+  .cover-subtitle {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 9px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: rgba(247, 243, 235, 0.8);
+    margin-bottom: 20px;
+  }
+
+  .cover-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-style: italic;
+    color: var(--morning-light);
+    letter-spacing: 0.05em;
+  }
+
+  .cover-bottom {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-top: 20px;
+    border-top: 1px solid rgba(247, 243, 235, 0.2);
+  }
+
+  .cover-meta {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 8px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(247, 243, 235, 0.6);
+    line-height: 2;
+  }
+
+  .cover-tree {
+    width: 60px;
+    height: 60px;
+    opacity: 0.9;
+  }
+
+  /* Pull quote */
+  .pull-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-style: italic;
+    line-height: 1.4;
+    color: var(--forest-hope);
+    padding: 24px 0;
+    margin: 24px 0;
+    border-top: 1px solid var(--morning-light);
+    border-bottom: 1px solid var(--morning-light);
+    text-align: center;
+    font-weight: 400;
+  }
+
+  .pull-quote::before {
+    content: '"';
+    display: block;
+    font-size: 40px;
+    color: var(--morning-light);
+    line-height: 0.5;
+    margin-bottom: 16px;
+  }
+
+  /* Drop cap */
+  .drop-cap::first-letter {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 56px;
+    font-weight: 400;
+    float: left;
+    line-height: 0.9;
+    padding: 6px 8px 0 0;
+    color: var(--forest-hope);
+  }
+
+  /* Callout box */
+  .callout {
+    background: linear-gradient(135deg, rgba(47, 93, 80, 0.05) 0%, rgba(127, 167, 90, 0.05) 100%);
+    border-left: 3px solid var(--forest-hope);
+    padding: 16px 18px;
+    margin: 16px 0;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .callout-label {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 8px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--forest-hope);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  .callout-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--deep-reflection);
+    margin: 0;
+  }
+
+  /* Lists */
+  .editorial-list {
+    list-style: none;
+    margin: 12px 0;
+  }
+
+  .editorial-list li {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+    padding: 5px 0 5px 22px;
+    position: relative;
+    color: var(--deep-reflection);
+    font-weight: 300;
+  }
+
+  .editorial-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 13px;
+    width: 10px;
+    height: 1px;
+    background: var(--morning-light);
+  }
+
+  .editorial-list.numbered {
+    counter-reset: item;
+  }
+
+  .editorial-list.numbered li {
+    counter-increment: item;
+  }
+
+  .editorial-list.numbered li::before {
+    content: counter(item, decimal-leading-zero);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    color: var(--forest-hope);
+    font-weight: 500;
+    width: 22px;
+    height: auto;
+    background: none;
+    top: 5px;
+  }
+
+  /* Principle card */
+  .principle-card {
+    background: var(--soft-paper);
+    padding: 16px 18px;
+    margin: 12px 0;
+    border: 1px solid rgba(47, 93, 80, 0.15);
+    border-radius: 2px;
+    position: relative;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  }
+
+  .principle-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--morning-light), var(--growing-leaf));
+  }
+
+  .principle-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--morning-light);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  .principle-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    color: var(--forest-hope);
+    margin-bottom: 6px;
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .principle-desc {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--deep-reflection);
+    font-weight: 300;
+  }
+
+  /* Section opener */
+  .section-opener {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+    padding: 0;
+    position: relative;
+  }
+
+  .section-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 140px;
+    font-weight: 300;
+    color: var(--morning-light);
+    opacity: 0.25;
+    line-height: 0.8;
+    margin-bottom: 10px;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    color: var(--deep-reflection);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+  }
+
+  .section-title em {
+    font-style: italic;
+    color: var(--forest-hope);
+  }
+
+  .section-intro {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--forest-hope);
+    border-left: 2px solid var(--morning-light);
+    padding-left: 16px;
+  }
+
+  /* TOC */
+  .toc-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--forest-hope);
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .toc-subtitle {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--forest-hope);
+    opacity: 0.6;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--forest-hope);
+  }
+
+  .toc-list {
+    list-style: none;
+  }
+
+  .toc-item {
+    display: flex;
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px dotted rgba(47, 93, 80, 0.2);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .toc-item:active {
+    background: rgba(127, 167, 90, 0.08);
+    padding-left: 8px;
+  }
+
+  .toc-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    color: var(--morning-light);
+    font-weight: 500;
+    min-width: 32px;
+  }
+
+  .toc-text {
+    flex: 1;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12px;
+    color: var(--deep-reflection);
+    font-weight: 400;
+    letter-spacing: 0.3px;
+  }
+
+  .toc-page-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    color: var(--forest-hope);
+    font-style: italic;
+  }
+
+  /* Tree visual */
+  .tree-visual {
+    text-align: center;
+    padding: 20px 0;
+    margin: 16px 0;
+  }
+
+  .tree-svg {
+    width: 180px;
+    height: 220px;
+  }
+
+  /* Palette */
+  .palette {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin: 16px 0;
+  }
+
+  .swatch {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    position: relative;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+
+  .swatch-label {
+    position: absolute;
+    bottom: -18px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 7px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--deep-reflection);
+  }
+
+  /* Navigation */
+  .nav-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px 20px calc(12px + var(--safe-bottom));
+    background: linear-gradient(to top, rgba(26, 36, 32, 0.95) 0%, rgba(26, 36, 32, 0.8) 70%, transparent 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .nav-btn {
+    background: rgba(247, 243, 235, 0.08);
+    border: 1px solid rgba(247, 243, 235, 0.12);
+    color: var(--soft-paper);
+    cursor: pointer;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s ease;
+    flex-shrink: 0;
+  }
+
+  .nav-btn:active:not(:disabled) {
+    background: var(--forest-hope);
+    transform: scale(0.95);
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+  }
+
+  .page-indicator {
+    flex: 1;
+    text-align: center;
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--soft-paper);
+    font-size: 13px;
+    letter-spacing: 1.5px;
+  }
+
+  .page-indicator .current {
+    color: var(--morning-light);
+    font-weight: 500;
+    font-size: 16px;
+  }
+
+  .page-dots {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  .page-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(247, 243, 235, 0.2);
+    transition: all 0.3s ease;
+  }
+
+  .page-dot.active {
+    background: var(--morning-light);
+    width: 14px;
+    border-radius: 2px;
+  }
+
+  /* TOC button */
+  .toc-btn {
+    position: fixed;
+    top: calc(16px + var(--safe-top));
+    right: 16px;
+    background: rgba(34, 49, 43, 0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(247, 243, 235, 0.1);
+    color: var(--soft-paper);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 60;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  }
+
+  .toc-btn:active {
+    background: var(--forest-hope);
+    transform: scale(0.95);
+  }
+
+  /* TOC Modal */
+  .toc-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 19, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .toc-modal.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .toc-modal-header {
+    padding: calc(24px + var(--safe-top)) 24px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(247, 243, 235, 0.1);
+  }
+
+  .toc-modal-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 300;
+    color: var(--soft-paper);
+    letter-spacing: -0.01em;
+  }
+
+  .toc-modal-close {
+    background: transparent;
+    border: none;
+    color: var(--soft-paper);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+
+  .toc-modal-close:active {
+    background: rgba(247, 243, 235, 0.1);
+  }
+
+  .toc-modal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px calc(40px + var(--safe-bottom));
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .toc-modal-list {
+    list-style: none;
+  }
+
+  .toc-modal-item {
+    display: flex;
+    align-items: baseline;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(247, 243, 235, 0.08);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .toc-modal-item:active {
+    padding-left: 10px;
+    background: rgba(127, 167, 90, 0.05);
+  }
+
+  .toc-modal-item .toc-number {
+    color: var(--morning-light);
+  }
+
+  .toc-modal-item .toc-text {
+    color: var(--soft-paper);
+    font-size: 14px;
+  }
+
+  .toc-modal-item .toc-page-num {
+    color: rgba(247, 243, 235, 0.6);
+  }
+
+  /* Back cover */
+  .back-cover {
+    background: linear-gradient(135deg, var(--deep-reflection) 0%, #0f1713 100%);
+    color: var(--soft-paper);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: calc(60px + var(--safe-top)) 32px calc(60px + var(--safe-bottom));
+    position: relative;
+    overflow: hidden;
+  }
+
+  .back-cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(230, 184, 74, 0.1) 0%, transparent 70%);
+  }
+
+  .back-cover-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .back-cover-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    margin: 20px 0 12px;
+    color: var(--soft-paper);
+  }
+
+  .back-cover-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-style: italic;
+    color: var(--morning-light);
+    margin-bottom: 30px;
+    letter-spacing: 0.05em;
+  }
+
+  .back-cover-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-style: italic;
+    line-height: 1.6;
+    color: rgba(247, 243, 235, 0.7);
+    max-width: 320px;
+    margin: 0 auto 30px;
+  }
+
+  .back-cover-footer {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 8px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(247, 243, 235, 0.4);
+    line-height: 2.2;
+  }
+
+  /* Swipe hint */
+  .swipe-hint {
+    position: fixed;
+    bottom: calc(110px + var(--safe-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(247, 243, 235, 0.5);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    animation: fadeHint 4s ease-out forwards;
+  }
+
+  @keyframes fadeHint {
+    0%, 70% { opacity: 1; }
+    100% { opacity: 0; visibility: hidden; }
+  }
+
+  .swipe-hint svg {
+    animation: swipeAnim 2s ease-in-out infinite;
+  }
+
+  @keyframes swipeAnim {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(6px); }
+  }
+
+  /* Tap zones */
+  .tap-zone {
+    position: absolute;
+    top: 0;
+    width: 25%;
+    height: 100%;
+    z-index: 10;
+    cursor: pointer;
+  }
+
+  .tap-zone.left {
+    left: 0;
+  }
+
+  .tap-zone.right {
+    right: 0;
+  }
+
+  /* Page entrance animation */
+  @keyframes pageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .page.active .page-content > * {
+    animation: pageEnter 0.5s ease backwards;
+  }
+
+  .page.active .page-content > *:nth-child(1) { animation-delay: 0.05s; }
+  .page.active .page-content > *:nth-child(2) { animation-delay: 0.1s; }
+  .page.active .page-content > *:nth-child(3) { animation-delay: 0.15s; }
+  .page.active .page-content > *:nth-child(4) { animation-delay: 0.2s; }
+  .page.active .page-content > *:nth-child(5) { animation-delay: 0.25s; }
+
+  /* Flip animation classes */
+  .page.flip-forward {
+    animation: flipForward 0.55s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+  }
+
+  .page.flip-backward {
+    animation: flipBackward 0.55s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+  }
+
+  @keyframes flipForward {
+    0% {
+      transform: translateX(0) rotateY(0);
+      opacity: 1;
+      box-shadow: 0 0 30px rgba(0,0,0,0.3);
+    }
+    50% {
+      transform: translateX(-30%) rotateY(-25deg);
+      opacity: 0.8;
+      box-shadow: -20px 0 40px rgba(0,0,0,0.4);
+    }
+    100% {
+      transform: translateX(-100%) rotateY(0);
+      opacity: 0;
+      box-shadow: 0 0 30px rgba(0,0,0,0.3);
+    }
+  }
+
+  @keyframes flipBackward {
+    0% {
+      transform: translateX(0) rotateY(0);
+      opacity: 1;
+    }
+    50% {
+      transform: translateX(30%) rotateY(25deg);
+      opacity: 0.8;
+    }
+    100% {
+      transform: translateX(100%) rotateY(0);
+      opacity: 0;
+    }
+  }
+
+  /* Tablet/desktop adjustments */
+  @media (min-width: 768px) {
+    .page-content {
+      padding: calc(70px + var(--safe-top)) 60px calc(110px + var(--safe-bottom));
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .page-number {
+      right: 60px;
+    }
+
+    .page-number.left {
+      left: 60px;
+    }
+
+    .running-header {
+      left: 60px;
+      right: 60px;
+    }
+
+    .cover {
+      padding: calc(60px + var(--safe-top)) 60px calc(60px + var(--safe-bottom));
+    }
+
+    .cover-title {
+      font-size: 72px;
+    }
+
+    .section-title {
+      font-size: 56px;
+    }
+
+    .section-number {
+      font-size: 180px;
+    }
+
+    h2 {
+      font-size: 32px;
+    }
+
+    p {
+      font-size: 15px;
+    }
+
+    .lead {
+      font-size: 20px;
+    }
+
+    .pull-quote {
+      font-size: 24px;
+    }
+
+    .principle-card {
+      padding: 20px 22px;
+    }
+
+    .principle-title {
+      font-size: 19px;
+    }
+
+    .principle-desc {
+      font-size: 13px;
+    }
+
+    .callout {
+      padding: 20px 24px;
+    }
+
+    .callout-text {
+      font-size: 17px;
+    }
+
+    .nav-bar {
+      padding: 16px 40px calc(16px + var(--safe-bottom));
+    }
+
+    .nav-btn {
+      width: 48px;
+      height: 48px;
+    }
+
+    .toc-btn {
+      top: calc(24px + var(--safe-top));
+      right: 24px;
+      width: 48px;
+      height: 48px;
+    }
+
+    .back-cover {
+      padding: calc(80px + var(--safe-top)) 60px calc(80px + var(--safe-bottom));
+    }
+
+    .back-cover-logo {
+      font-size: 48px;
+    }
+
+    .back-cover-tagline {
+      font-size: 20px;
+    }
+
+    .back-cover-quote {
+      font-size: 18px;
+      max-width: 500px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .page-content {
+      max-width: 760px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<button class="toc-btn" id="tocBtn" aria-label="Daftar Isi">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+    <line x1="8" y1="6" x2="21" y2="6"></line>
+    <line x1="8" y1="12" x2="21" y2="12"></line>
+    <line x1="8" y1="18" x2="21" y2="18"></line>
+    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+  </svg>
+</button>
+
+<div class="reader">
+  <div class="pages-viewport" id="viewport">
+    <div class="pages-track" id="track">
+      <!-- Pages injected by JS -->
+    </div>
+  </div>
+
+  <div class="tap-zone left" id="tapLeft"></div>
+  <div class="tap-zone right" id="tapRight"></div>
+</div>
+
+<div class="swipe-hint" id="swipeHint">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <polyline points="9 18 15 12 9 6"></polyline>
+  </svg>
+  <span>Swipe to turn pages</span>
+</div>
+
+<div class="nav-bar">
+  <button class="nav-btn" id="prevBtn" aria-label="Previous">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+  </button>
+  <div class="page-indicator">
+    <div><span class="current" id="currentPage">1</span> <span style="opacity:0.5">/</span> <span id="totalPages" style="opacity:0.6">1</span></div>
+    <div class="page-dots" id="pageDots"></div>
+  </div>
+  <button class="nav-btn" id="nextBtn" aria-label="Next">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </button>
+</div>
+
+<!-- TOC Modal -->
+<div class="toc-modal" id="tocModal">
+  <div class="toc-modal-header">
+    <div class="toc-modal-title">Contents</div>
+    <button class="toc-modal-close" id="tocClose" aria-label="Close">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+  <div class="toc-modal-body">
+    <ul class="toc-modal-list" id="tocModalList"></ul>
+  </div>
+</div>
+
+<script>
+// Page content data
+const pages = [
+  // 1: COVER
+  {
+    type: 'cover',
+    tocTitle: 'Cover',
+    content: `
+      <div class="cover">
+        <div class="cover-top">
+          <div class="cover-logo">amanharini</div>
+          <div class="cover-issue">
+            Volume I<br>
+            Foundational Edition<br>
+            December 2026
+          </div>
+        </div>
+        <div class="cover-center">
+          <div class="cover-subtitle">The Magazine of</div>
+          <h1 class="cover-title">Product<br><em>Philosophy</em><br>& Experience</h1>
+          <div class="cover-tagline">— A little good, every day —</div>
+        </div>
+        <div class="cover-bottom">
+          <div class="cover-meta">
+            A Personal Goodness<br>
+            & Reflection Companion
+          </div>
+          <svg class="cover-tree" viewBox="0 0 100 100" fill="none">
+            <circle cx="50" cy="35" r="25" fill="#7FA75A" opacity="0.6"/>
+            <circle cx="35" cy="45" r="18" fill="#7FA75A" opacity="0.5"/>
+            <circle cx="65" cy="45" r="18" fill="#7FA75A" opacity="0.5"/>
+            <rect x="47" y="55" width="6" height="30" fill="#2F5D50"/>
+            <circle cx="50" cy="30" r="3" fill="#E6B84A"/>
+            <circle cx="40" cy="40" r="2" fill="#E6B84A" opacity="0.7"/>
+            <circle cx="60" cy="38" r="2" fill="#E6B84A" opacity="0.7"/>
+          </svg>
+          <div class="cover-meta" style="text-align: right;">
+            Constitution<br>
+            Version 1.0
+          </div>
+        </div>
+      </div>
+    `
+  },
+  // 2: Preamble
+  {
+    tocTitle: 'Preamble',
+    content: `
+      <div class="running-header"><span>Preamble</span></div>
+      <div class="page-content">
+        <div class="section-label">Preamble</div>
+        <h2 style="font-size: 30px; margin-bottom: 20px;">Mengapa<br><em style="color: var(--forest-hope); font-style: italic;">amanharini</em><br>Ada?</h2>
+        <p class="drop-cap">Kehidupan manusia dipenuhi oleh berbagai peristiwa. Ada kebaikan yang kita lakukan, kebaikan yang kita terima, kebaikan yang kita saksikan, dan kebaikan yang baru kita sadari setelah waktu berlalu.</p>
+        <p>Namun, di tengah kesibukan, tuntutan, perubahan, kegembiraan, dan kesulitan hidup, banyak hal bermakna yang terlewat begitu saja.</p>
+        <div class="pull-quote">
+          Kebaikan tidak selalu harus menjadi sesuatu yang besar untuk menjadi bermakna.
+        </div>
+        <p>amanharini lahir dari sebuah keyakinan: Terkadang, kita hanya perlu berhenti sejenak untuk menyadarinya. amanharini ingin menjadi ruang yang memungkinkan setiap orang memperhatikan, menyimpan, memahami, dan kembali menemukan makna dari berbagai pengalaman kehidupan sehari-hari.</p>
+        <p style="margin-top: 16px; font-style: italic; color: var(--forest-hope);">Bukan untuk mengukur. Bukan untuk membandingkan. Bukan untuk memaksakan. Melainkan untuk membantu manusia lebih hadir dalam kehidupannya sendiri.</p>
+      </div>
+      <div class="page-number">02</div>
+    `
+  },
+  // 3: Preamble cont + TOC
+  {
+    tocTitle: 'Foundational Thought',
+    content: `
+      <div class="running-header"><span>Preamble</span></div>
+      <div class="page-content">
+        <p>amanharini berakar pada kasih Kristus, tetapi terbuka bagi setiap orang. Nilai-nilai tersebut diwujudkan melalui kasih, kepedulian, penghargaan terhadap martabat manusia, penerimaan, dan sikap tidak menghakimi.</p>
+        <p>Teknologi hadir sebagai pendamping, bukan sebagai pusat pengalaman. Karena pada akhirnya:</p>
+        <div class="callout" style="margin: 24px 0;">
+          <div class="callout-label">The Foundational Thought</div>
+          <p class="callout-text" style="font-size: 18px;">The interface should disappear;<br>the experience should remain.</p>
+        </div>
+        <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--forest-hope);">
+          <div class="toc-title">In This Issue</div>
+          <div class="toc-subtitle">Table of Contents</div>
+          <ul class="toc-list" id="tocListInline"></ul>
+        </div>
+      </div>
+      <div class="page-number">03</div>
+    `
+  },
+  // 4: Part I opener
+  {
+    tocTitle: 'I · Product Identity',
+    content: `
+      <div class="running-header"><span>Part One</span></div>
+      <div class="page-content">
+        <div class="section-opener">
+          <div class="section-number">I</div>
+          <div class="section-label">Part One</div>
+          <h1 class="section-title">Product<br><em>Identity</em></h1>
+          <p class="section-intro">A personal space to notice the goodness in everyday life — not a journal, not a chatbot, but a digital experience that helps humans build a more mindful relationship with their own lives.</p>
+        </div>
+      </div>
+      <div class="page-number">04</div>
+    `
+  },
+  // 5: Product Identity
+  {
+    tocTitle: 'Product Definition',
+    content: `
+      <div class="running-header"><span>Part I · Product Identity</span></div>
+      <div class="page-content">
+        <h3>Product Definition</h3>
+        <p class="lead">amanharini adalah Personal Goodness & Reflection Companion — ruang personal yang membantu seseorang menyadari kebaikan dalam kehidupan sehari-hari melalui pencatatan alami, refleksi pribadi, dan pendampingan AI yang thoughtful.</p>
+        
+        <h4>Primary Purpose</h4>
+        <p>Membantu manusia menyadari kebaikan yang hadir dalam kehidupan sehari-hari.</p>
+        
+        <h4>Core Experience</h4>
+        <ul class="editorial-list">
+          <li>Mencatat sesuatu yang terlintas dalam pikiran</li>
+          <li>Mengabadikan kebaikan yang dilakukan, diterima, atau disaksikan</li>
+          <li>Menceritakan pengalaman yang menggugah perasaan</li>
+          <li>Menambahkan pemikiran baru pada catatan sebelumnya</li>
+          <li>Merefleksikan pengalaman dengan Thoughtful Companion</li>
+          <li>Kembali menemukan makna dari perjalanan hidup</li>
+        </ul>
+
+        <h4>Product Promise</h4>
+        <p>amanharini menyediakan ruang yang aman, sederhana, dan manusiawi untuk memperhatikan kehidupan, menyimpan momen bermakna, dan menemukan perspektif baru tanpa tekanan untuk menjadi seseorang yang berbeda.</p>
+
+        <div class="callout" style="margin-top: 20px;">
+          <div class="callout-label">What We Are Not</div>
+          <p class="callout-text">Not a digital church. Not a devotional app. Not a productivity tool. Not a social platform. Not a therapy app. Not a chatbot that must always speak.</p>
+        </div>
+      </div>
+      <div class="page-number">05</div>
+    `
+  },
+  // 6: Part II opener
+  {
+    tocTitle: 'II · Foundational Philosophy',
+    content: `
+      <div class="running-header"><span>Part Two</span></div>
+      <div class="page-content">
+        <div class="section-opener">
+          <div class="section-number">II</div>
+          <div class="section-label">Part Two</div>
+          <h1 class="section-title">Foundational<br><em>Philosophy</em></h1>
+          <p class="section-intro">Goodness is not always something we create. Sometimes, it is something we learn to notice.</p>
+        </div>
+      </div>
+      <div class="page-number">06</div>
+    `
+  },
+  // 7: Meaning of Goodness
+  {
+    tocTitle: 'The Meaning of Goodness',
+    content: `
+      <div class="running-header"><span>Part II · Goodness</span></div>
+      <div class="page-content">
+        <h2 style="font-size: 26px;">The Meaning of <em style="color: var(--forest-hope); font-style: italic;">Goodness</em></h2>
+        <p class="lead">Kebaikan tidak hanya berkaitan dengan tindakan yang kita lakukan. Ia hadir dalam berbagai bentuk.</p>
+        
+        <div class="principle-card">
+          <div class="principle-num">Form A</div>
+          <div class="principle-title">Goodness We Do</div>
+          <p class="principle-desc">Membantu seseorang, mendengarkan, memberikan perhatian, melakukan sesuatu dengan tulus, menunjukkan kesabaran.</p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-num">Form B</div>
+          <div class="principle-title">Goodness We Receive</div>
+          <p class="principle-desc">Seseorang membantu kita, mendapatkan perhatian, menerima pengampunan, mendapat kesempatan, merasakan dukungan.</p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-num">Form C</div>
+          <div class="principle-title">Goodness We Witness</div>
+          <p class="principle-desc">Melihat seseorang membantu orang lain, menyaksikan kepedulian, ketulusan, hubungan yang saling menguatkan.</p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-num">Form D</div>
+          <div class="principle-title">Goodness We Realize</div>
+          <p class="principle-desc">Menemukan makna dari pengalaman masa lalu, menyadari seseorang pernah hadir pada waktu yang tepat.</p>
+        </div>
+      </div>
+      <div class="page-number">07</div>
+    `
+  },
+  // 8: Goodness Without Perfection
+  {
+    tocTitle: 'Goodness Without Perfection',
+    content: `
+      <div class="running-header"><span>Part II · Imperfection</span></div>
+      <div class="page-content">
+        <h2 style="font-size: 26px;">Goodness Does Not<br>Require <em style="color: var(--forest-hope); font-style: italic;">Perfection</em></h2>
+        <p class="lead">amanharini tidak mengasumsikan bahwa setiap hari harus menjadi hari yang baik. Kehidupan juga mencakup kesedihan, kekecewaan, kehilangan, kesalahan, dan ketidakpastian.</p>
+        
+        <p>Semua pengalaman tersebut memiliki tempat. Pengguna tidak harus mengubah pengalaman buruk menjadi cerita positif.</p>
+
+        <div class="pull-quote">
+          amanharini harus mampu menerima kehidupan sebagaimana adanya.
+        </div>
+
+        <h3>The Three Foundational Choices</h3>
+        
+        <div class="principle-card">
+          <div class="principle-num">Choice 01</div>
+          <div class="principle-title">Christ-Centered Roots, Universal Experience</div>
+          <p class="principle-desc">Berakar pada kasih Kristus sebagai fondasi internal, bukan alat untuk mengharuskan pengguna menerima keyakinan tertentu.</p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-num">Choice 02</div>
+          <div class="principle-title">Private by Default</div>
+          <p class="principle-desc">Privasi bukan fitur tambahan. Privasi adalah bagian dari martabat manusia. Your thoughts belong to you.</p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-num">Choice 03</div>
+          <div class="principle-title">Balanced Thoughtful Companion</div>
+          <p class="principle-desc">AI bukan pusat amanharini. AI adalah pendamping yang membantu manusia memperhatikan sesuatu yang mungkin terlewat.</p>
+        </div>
+      </div>
+      <div class="page-number">08</div>
+    `
+  },
+  // 9: Part III opener
+  {
+    tocTitle: 'III · Seven Principles',
+    content: `
+      <div class="running-header"><span>Part Three</span></div>
+      <div class="page-content">
+        <div class="section-opener">
+          <div class="section-number">III</div>
+          <div class="section-label">Part Three</div>
+          <h1 class="section-title">The Seven<br><em>Constitutional</em><br>Principles</h1>
+          <p class="section-intro">Setiap fitur, perubahan desain, penggunaan AI, atau keputusan bisnis harus melalui evaluasi ketujuh prinsip ini.</p>
+        </div>
+      </div>
+      <div class="page-number">09</div>
+    `
+  },
+  // 10: Principles 1-4
+  {
+    tocTitle: 'Principles 1-4',
+    content: `
+      <div class="running-header"><span>Part III · Principles</span></div>
+      <div class="page-content">
+        <div class="principle-card">
+          <div class="principle-num">Principle One</div>
+          <div class="principle-title">Human Before Technology</div>
+          <p class="principle-desc">Manusia lebih penting daripada teknologi yang melayaninya. Teknologi harus membuat manusia lebih leluasa memperhatikan kehidupannya.</p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-num">Principle Two</div>
+          <div class="principle-title">Goodness Without Judgment</div>
+          <p class="principle-desc">Kebaikan tidak boleh menjadi alat untuk menghakimi manusia. Tidak ada penilaian moral, skor kebaikan, peringkat individu.</p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-num">Principle Three</div>
+          <div class="principle-title">Private by Default</div>
+          <p class="principle-desc">Kepercayaan harus menjadi kondisi awal, bukan sesuatu yang harus diperjuangkan pengguna. Setiap akses data harus memiliki tujuan yang jelas.</p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-num">Principle Four</div>
+          <div class="principle-title">Listen Before Responding</div>
+          <p class="principle-desc">Mendengarkan lebih penting daripada segera memberikan jawaban. AI tidak boleh menganggap setiap catatan sebagai permintaan nasihat.</p>
+        </div>
+      </div>
+      <div class="page-number">10</div>
+    `
+  },
+  // 11: Principles 5-7
+  {
+    tocTitle: 'Principles 5-7',
+    content: `
+      <div class="running-header"><span>Part III · Principles</span></div>
+      <div class="page-content">
+        <div class="principle-card">
+          <div class="principle-num">Principle Five</div>
+          <div class="principle-title">Reflect, Never Preach</div>
+          <p class="principle-desc">Membantu seseorang melihat perspektif, bukan menentukan apa yang harus mereka percayai. AI dapat mengajukan pertanyaan reflektif.</p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-num">Principle Six</div>
+          <div class="principle-title">Meaning Over Engagement</div>
+          <p class="principle-desc">Makna lebih penting daripada jumlah interaksi. Tidak boleh ada streak yang menimbulkan rasa bersalah, notifikasi manipulatif.</p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-num">Principle Seven</div>
+          <div class="principle-title">Growth Without Pressure</div>
+          <p class="principle-desc">Pertumbuhan tidak harus dipaksakan. Pengguna dapat aktif setiap hari, tidak membuka aplikasi selama berminggu-minggu, kembali setelah waktu yang panjang.</p>
+        </div>
+
+        <div class="callout" style="margin-top: 24px;">
+          <div class="callout-label">The Gentle Truth</div>
+          <p class="callout-text">Tidak ada pohon yang layu karena pengguna tidak mencatat sesuatu. Tidak ada perjalanan yang dianggap gagal karena terhenti.</p>
+        </div>
+      </div>
+      <div class="page-number">11</div>
+    `
+  },
+  // 12: Product Tests
+  {
+    tocTitle: 'The Product Tests',
+    content: `
+      <div class="running-header"><span>Part III · Tests</span></div>
+      <div class="page-content">
+        <h2 style="font-size: 26px;">The <em style="color: var(--forest-hope); font-style: italic;">Product Tests</em></h2>
+        <p class="lead">Setiap prinsip dilengkapi dengan pertanyaan untuk menguji keselarasan setiap keputusan produk.</p>
+
+        <div class="callout">
+          <div class="callout-label">Test · Human Before Technology</div>
+          <p class="callout-text">Apakah fitur ini membuat pengalaman manusia lebih baik, atau hanya membuat aplikasi terlihat lebih canggih?</p>
+        </div>
+
+        <div class="callout">
+          <div class="callout-label">Test · Goodness Without Judgment</div>
+          <p class="callout-text">Apakah fitur ini membuat seseorang merasa diterima, atau justru merasa harus membuktikan bahwa dirinya cukup baik?</p>
+        </div>
+
+        <div class="callout">
+          <div class="callout-label">Test · Listen Before Responding</div>
+          <p class="callout-text">Apakah respons AI benar-benar relevan dengan apa yang disampaikan pengguna?</p>
+        </div>
+
+        <div class="callout">
+          <div class="callout-label">Test · Reflect, Never Preach</div>
+          <p class="callout-text">Apakah respons ini membuka ruang pemahaman, atau menutupnya dengan kesimpulan yang dipaksakan?</p>
+        </div>
+
+        <div class="callout">
+          <div class="callout-label">Test · Meaning Over Engagement</div>
+          <p class="callout-text">Apakah fitur ini meningkatkan makna pengalaman, atau hanya meningkatkan waktu penggunaan?</p>
+        </div>
+      </div>
+      <div class="page-number">12</div>
+    `
+  },
+  // 13: Part IV opener
+  {
+    tocTitle: 'IV · Experience Philosophy',
+    content: `
+      <div class="running-header"><span>Part Four</span></div>
+      <div class="page-content">
+        <div class="section-opener">
+          <div class="section-number">IV</div>
+          <div class="section-label">Part Four</div>
+          <h1 class="section-title">Experience<br><em>Philosophy</em></h1>
+          <p class="section-intro">Five spaces we create: to pause, to notice, to remember, to reflect, and to grow.</p>
+        </div>
+      </div>
+      <div class="page-number">13</div>
+    `
+  },
+  // 14: Five Spaces
+  {
+    tocTitle: 'The Five Spaces',
+    content: `
+      <div class="running-header"><span>Part IV · Five Spaces</span></div>
+      <div class="page-content">
+        <h2 style="font-size: 26px;">The Five <em style="color: var(--forest-hope); font-style: italic;">Spaces</em></h2>
+        
+        <div class="principle-card">
+          <div class="principle-num">Space 01</div>
+          <div class="principle-title">A Space to Pause</div>
+          <p class="principle-desc">Ruang untuk berhenti sejenak dari kesibukan. Tidak perlu tulisan panjang, tidak perlu ritual.</p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-num">Space 02</div>
+          <div class="principle-title">A Space to Notice</div>
+          <p class="principle-desc">Memperhatikan sesuatu yang sebelumnya terlewat: percakapan singkat, perhatian kecil, momen sederhana.</p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-num">Space 03</div>
+          <div class="principle-title">A Space to Remember</div>
+          <p class="principle-desc">Pengalaman tidak hilang. Kembali menemukan orang-orang yang pernah hadir, kebaikan yang pernah diterima.</p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-num">Space 04</div>
+          <div class="principle-title">A Space to Reflect</div>
+          <p class="principle-desc">Memahami pengalaman dengan lebih dalam. AI membantu melalui refleksi yang relevan.</p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-num">Space 05</div>
+          <div class="principle-title">A Space to Grow</div>
+          <p class="principle-desc">Melihat perjalanan kehidupan dari waktu ke waktu. Pertumbuhan diukur melalui pemahaman dan makna.</p>
+        </div>
+
+        <div class="callout" style="margin-top: 20px;">
+          <div class="callout-label">The Core Loop</div>
+          <p class="callout-text">Notice → Capture → Reflect → Remember → Grow. A cycle that is never obligatory.</p>
+        </div>
+      </div>
+      <div class="page-number">14</div>
+    `
+  },
+  // 15: Part V opener
+  {
+    tocTitle: 'V · The AI Constitution',
+    content: `
+      <div class="running-header"><span>Part Five</span></div>
+      <div class="page-content">
+        <div class="section-opener">
+          <div class="section-number">V</div>
+          <div class="section-label">Part Five</div>
+          <h1 class="section-title">The AI<br><em>Constitution</em></h1>
+          <p class="section-intro">Warm. Thoughtful. Gentle. Respectful. Attentive. Non-judgmental. A companion that listens before it speaks.</p>
+        </div>
+      </div>
+      <div class="page-number">15</div>
+    `
+  },
+  // 16: AI Constitution
+  {
+    tocTitle: 'AI Behavioral Rules',
+    content: `
+      <div class="running-header"><span>Part V · AI Constitution</span></div>
+      <div class="page-content">
+        <h2 style="font-size: 24px;">Five <em style="color: var(--forest-hope); font-style: italic;">Behavioral Rules</em></h2>
+        
+        <ul class="editorial-list numbered">
+          <li><strong>Listen before responding.</strong> Pahami apa yang disampaikan sebelum memberikan tanggapan.</li>
+          <li><strong>Never judge.</strong> Jangan memberi label moral terhadap pengguna.</li>
+          <li><strong>Never force positivity.</strong> Jangan mengubah kesedihan menjadi optimisme secara paksa.</li>
+          <li><strong>Reflect, don't preach.</strong> Berikan ruang untuk memahami, bukan ceramah.</li>
+          <li><strong>Respect silence.</strong> Tidak semua pengalaman membutuhkan respons panjang.</li>
+        </ul>
+
+        <h3>Response Modes</h3>
+        <ul class="editorial-list">
+          <li><strong>Acknowledge</strong> — Mengakui dan menerima</li>
+          <li><strong>Reflect</strong> — Membantu melihat makna baru</li>
+          <li><strong>Explore</strong> — Mengajukan pertanyaan relevan</li>
+          <li><strong>Connect</strong> — Menghubungkan dengan catatan sebelumnya</li>
+          <li><strong>Support</strong> — Memberikan dukungan lembut</li>
+          <li><strong>Stay Quiet</strong> — Tidak merespons ketika tidak diperlukan</li>
+        </ul>
+
+        <div class="callout" style="margin-top: 20px;">
+          <div class="callout-label">AI Must Never</div>
+          <p class="callout-text">Claim human feelings. Replace human relationships. Diagnose. Offer false certainty. Claim to know God's will. Manipulate emotions.</p>
+        </div>
+      </div>
+      <div class="page-number">16</div>
+    `
+  },
+  // 17: Part VI opener
+  {
+    tocTitle: 'VI · Privacy & Trust',
+    content: `
+      <div class="running-header"><span>Part Six</span></div>
+      <div class="page-content">
+        <div class="section-opener">
+          <div class="section-number">VI</div>
+          <div class="section-label">Part Six</div>
+          <h1 class="section-title">Privacy, Trust<br>& <em>Data</em></h1>
+          <p class="section-intro">Your thoughts belong to you. Privacy is not an add-on feature — it is part of human dignity.</p>
+        </div>
+      </div>
+      <div class="page-number">17</div>
+    `
+  },
+  // 18: Privacy
+  {
+    tocTitle: 'Data Ownership',
+    content: `
+      <div class="running-header"><span>Part VI · Privacy</span></div>
+      <div class="page-content">
+        <h2 style="font-size: 24px;">Data <em style="color: var(--forest-hope); font-style: italic;">Ownership</em></h2>
+        <p class="lead">Pengguna harus memiliki kemampuan penuh atas data mereka: melihat, mengedit, menghapus, mengekspor, mengatur penggunaan AI.</p>
+        
+        <h3>Data Separation</h3>
+        <ul class="editorial-list">
+          <li><strong>Original User Content</strong> — konten asli pengguna</li>
+          <li><strong>AI-Generated Content</strong> — respons dan refleksi AI</li>
+          <li><strong>Derived Personal Insights</strong> — pola dari catatan</li>
+        </ul>
+
+        <h3>Data Minimization</h3>
+        <p>Hanya kumpulkan data yang benar-benar diperlukan. Lokasi dan metadata tidak boleh diwajibkan tanpa alasan kuat.</p>
+
+        <div class="callout" style="margin-top: 20px;">
+          <div class="callout-label">No Exploitative Monetization</div>
+          <p class="callout-text">Dilarang menjual isi jurnal. Dilarang menampilkan iklan berdasarkan isi pikiran pengguna. Dilarang membuat profil psikologis tersembunyi.</p>
+        </div>
+
+        <h3>Transparency</h3>
+        <p>Setiap penggunaan data oleh AI harus dijelaskan secara jelas dan mudah dipahami.</p>
+      </div>
+      <div class="page-number">18</div>
+    `
+  },
+  // 19: Part VII opener
+  {
+    tocTitle: 'VII · The Goodness Tree',
+    content: `
+      <div class="running-header"><span>Part Seven</span></div>
+      <div class="page-content">
+        <div class="section-opener">
+          <div class="section-number">VII</div>
+          <div class="section-label">Part Seven</div>
+          <h1 class="section-title">The<br><em>Goodness</em> Tree</h1>
+          <p class="section-intro">A visual representation of a personal journey. Not a game. Not a measure of morality.</p>
+        </div>
+      </div>
+      <div class="page-number">19</div>
+    `
+  },
+  // 20: Goodness Tree
+  {
+    tocTitle: 'Tree Symbolism',
+    content: `
+      <div class="running-header"><span>Part VII · Goodness Tree</span></div>
+      <div class="page-content">
+        <h2 style="font-size: 24px;">A Symbol of <em style="color: var(--forest-hope); font-style: italic;">Journey</em></h2>
+        
+        <div class="tree-visual">
+          <svg class="tree-svg" viewBox="0 0 200 240" fill="none">
+            <path d="M 80 210 Q 60 220 50 230" stroke="#2F5D50" stroke-width="2" opacity="0.5"/>
+            <path d="M 100 215 Q 100 225 100 235" stroke="#2F5D50" stroke-width="2" opacity="0.5"/>
+            <path d="M 120 210 Q 140 220 150 230" stroke="#2F5D50" stroke-width="2" opacity="0.5"/>
+            <path d="M 95 215 Q 93 180 95 150 Q 97 120 100 90" stroke="#2F5D50" stroke-width="8" fill="none"/>
+            <path d="M 105 215 Q 107 180 105 150 Q 103 120 100 90" stroke="#2F5D50" stroke-width="8" fill="none"/>
+            <path d="M 100 130 Q 70 120 50 110" stroke="#2F5D50" stroke-width="3" fill="none"/>
+            <path d="M 100 130 Q 130 120 150 110" stroke="#2F5D50" stroke-width="3" fill="none"/>
+            <path d="M 100 100 Q 75 90 60 80" stroke="#2F5D50" stroke-width="3" fill="none"/>
+            <path d="M 100 100 Q 125 90 140 80" stroke="#2F5D50" stroke-width="3" fill="none"/>
+            <path d="M 100 90 Q 100 70 100 55" stroke="#2F5D50" stroke-width="3" fill="none"/>
+            <circle cx="50" cy="110" r="20" fill="#7FA75A" opacity="0.7"/>
+            <circle cx="150" cy="110" r="20" fill="#7FA75A" opacity="0.7"/>
+            <circle cx="60" cy="80" r="22" fill="#7FA75A" opacity="0.75"/>
+            <circle cx="140" cy="80" r="22" fill="#7FA75A" opacity="0.75"/>
+            <circle cx="100" cy="55" r="25" fill="#7FA75A" opacity="0.8"/>
+            <circle cx="80" cy="70" r="18" fill="#7FA75A" opacity="0.7"/>
+            <circle cx="120" cy="70" r="18" fill="#7FA75A" opacity="0.7"/>
+            <circle cx="100" cy="55" r="4" fill="#E6B84A"/>
+            <circle cx="60" cy="80" r="3" fill="#E6B84A" opacity="0.9"/>
+            <circle cx="140" cy="80" r="3" fill="#E6B84A" opacity="0.9"/>
+            <circle cx="50" cy="110" r="3" fill="#E6B84A" opacity="0.8"/>
+            <circle cx="150" cy="110" r="3" fill="#E6B84A" opacity="0.8"/>
+          </svg>
+        </div>
+
+        <h3>Symbolic Meaning</h3>
+        <ul class="editorial-list">
+          <li><strong>Roots</strong> — reflection and inner understanding</li>
+          <li><strong>Trunk</strong> — the journey of life</li>
+          <li><strong>Branches</strong> — experiences and connections</li>
+          <li><strong>Leaves</strong> — goodness noticed throughout life</li>
+          <li><strong>Light</strong> — hope and awareness</li>
+        </ul>
+
+        <div class="callout" style="margin-top: 16px;">
+          <div class="callout-label">Growth Philosophy</div>
+          <p class="callout-text">Pohon tidak boleh layu karena pengguna tidak aktif. Pohon merupakan simbol perjalanan, bukan alat kontrol perilaku.</p>
+        </div>
+      </div>
+      <div class="page-number">20</div>
+    `
+  },
+  // 21: Product Structure
+  {
+    tocTitle: 'VIII · Product Structure',
+    content: `
+      <div class="running-header"><span>Part VIII · Structure</span></div>
+      <div class="page-content">
+        <div class="section-label">Part Eight</div>
+        <h2 style="font-size: 26px;">Product <em style="color: var(--forest-hope); font-style: italic;">Structure</em></h2>
+        <p class="lead">The experience-level architecture of amanharini — four spaces, each with a distinct purpose.</p>
+        
+        <div class="principle-card">
+          <div class="principle-num">Space 01</div>
+          <div class="principle-title">Today</div>
+          <p class="principle-desc">Ruang utama untuk mencatat dan berinteraksi dengan Thoughtful Companion.</p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-num">Space 02</div>
+          <div class="principle-title">My Journal</div>
+          <p class="principle-desc">Arsip pengalaman pribadi. Timeline, search, related entries.</p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-num">Space 03</div>
+          <div class="principle-title">Goodness Tree</div>
+          <p class="principle-desc">Representasi perjalanan menyadari kebaikan.</p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-num">Space 04</div>
+          <div class="principle-title">Me</div>
+          <p class="principle-desc">Ruang pengaturan dan kendali pribadi. Profile, privacy, AI preferences.</p>
+        </div>
+      </div>
+      <div class="page-number">21</div>
+    `
+  },
+  // 22: Notifications & Community
+  {
+    tocTitle: 'IX-X · Notifications · Community',
+    content: `
+      <div class="running-header"><span>Parts IX & X</span></div>
+      <div class="page-content">
+        <div class="section-label">Part Nine</div>
+        <h2 style="font-size: 24px;">Gentle <em style="color: var(--forest-hope); font-style: italic;">Reminders</em></h2>
+        <p class="lead">Notifikasi harus membantu, bukan mengganggu. Opsional, dapat diatur, tidak manipulatif.</p>
+        
+        <div class="callout">
+          <div class="callout-label">Good Language</div>
+          <p class="callout-text">"Barangkali ada sesuatu hari ini yang ingin kamu simpan."<br>"Hal kecil pun layak diingat."</p>
+        </div>
+
+        <div class="callout" style="margin-top: 12px;">
+          <div class="callout-label">Avoid</div>
+          <p class="callout-text">"Kamu belum mencatat hari ini!"<br>"Jangan kehilangan streak-mu!"</p>
+        </div>
+
+        <div style="margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--forest-hope);">
+          <div class="section-label">Part Ten</div>
+          <h2 style="font-size: 24px;">Community & <em style="color: var(--forest-hope); font-style: italic;">Sharing</em></h2>
+          <p class="lead">Pengalaman pribadi tidak boleh secara otomatis menjadi konten publik.</p>
+          
+          <ul class="editorial-list">
+            <li>Berbagi harus menjadi pilihan eksplisit</li>
+            <li>Tidak ada kompetisi popularitas</li>
+            <li>Tidak ada peringkat kebaikan</li>
+            <li>Komunitas dibangun atas inspirasi, bukan perbandingan</li>
+            <li>Komunitas bukan inti MVP</li>
+          </ul>
+        </div>
+      </div>
+      <div class="page-number">22</div>
+    `
+  },
+  // 23: Business
+  {
+    tocTitle: 'XI · Business Ethics',
+    content: `
+      <div class="running-header"><span>Part XI · Business</span></div>
+      <div class="page-content">
+        <div class="section-label">Part Eleven</div>
+        <h2 style="font-size: 26px;">Business <em style="color: var(--forest-hope); font-style: italic;">Ethics</em></h2>
+        <p class="lead">We monetize enhanced capabilities, never human dignity or personal vulnerability.</p>
+        
+        <h3>Free Experience</h3>
+        <ul class="editorial-list">
+          <li>Personal entries</li>
+          <li>Text and voice capture</li>
+          <li>Basic journal & Companion</li>
+          <li>Basic privacy controls</li>
+        </ul>
+
+        <h3>Premium Experience</h3>
+        <ul class="editorial-list">
+          <li>Deeper AI reflections</li>
+          <li>Advanced personal insights</li>
+          <li>Semantic search</li>
+          <li>Advanced Goodness Tree</li>
+          <li>Enhanced archive and export</li>
+        </ul>
+
+        <div class="callout" style="margin-top: 20px;">
+          <div class="callout-label">Ethical Boundaries</div>
+          <p class="callout-text">Never lock access to original entries. Never use fear of data loss to drive payment. Never sell personal data. Never exploit sadness or vulnerability.</p>
+        </div>
+      </div>
+      <div class="page-number">23</div>
+    `
+  },
+  // 24: Roadmap
+  {
+    tocTitle: 'XII · Product Roadmap',
+    content: `
+      <div class="running-header"><span>Part XII · Roadmap</span></div>
+      <div class="page-content">
+        <div class="section-label">Part Twelve</div>
+        <h2 style="font-size: 26px;">Build Slowly,<br>Build <em style="color: var(--forest-hope); font-style: italic;">Meaningfully</em></h2>
+        
+        <div class="principle-card">
+          <div class="principle-num">Phase One</div>
+          <div class="principle-title">The Essential Experience</div>
+          <p class="principle-desc">Natural text capture, voice-to-text, Thoughtful Companion, Personal Journal, basic privacy.</p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-num">Phase Two</div>
+          <div class="principle-title">Deeper Reflection</div>
+          <p class="principle-desc">Goodness Tree, personal insights, historical connections, periodic reflections.</p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-num">Phase Three</div>
+          <div class="principle-title">Shared Goodness</div>
+          <p class="principle-desc">Voluntary sharing, community experiences, collaborative initiatives.</p>
+        </div>
+
+        <div class="callout" style="margin-top: 20px;">
+          <div class="callout-label">Note</div>
+          <p class="callout-text">Urutan ini bukan kewajiban waktu yang kaku. Setiap fase harus melalui validasi pengalaman.</p>
+        </div>
+      </div>
+      <div class="page-number">24</div>
+    `
+  },
+  // 25: Design Constitution
+  {
+    tocTitle: 'XIII · Design Constitution',
+    content: `
+      <div class="running-header"><span>Part XIII · Design</span></div>
+      <div class="page-content">
+        <div class="section-label">Part Thirteen</div>
+        <h2 style="font-size: 26px;">The Interface<br>Should <em style="color: var(--forest-hope); font-style: italic;">Disappear</em></h2>
+        <p class="lead">Antarmuka tidak boleh menjadi pusat perhatian. Pengguna harus lebih memperhatikan pengalaman hidupnya.</p>
+        
+        <h3>Design Principles</h3>
+        <p style="font-family: 'Cormorant Garamond', serif; font-size: 17px; font-style: italic; color: var(--forest-hope); line-height: 1.8;">
+          Calm · Warm · Human-centered · Minimal · Intuitive · Accessible · Emotionally respectful
+        </p>
+
+        <h3>Visual Metaphor</h3>
+        <p><strong>Human + Tree + Light</strong> — martabat, pertumbuhan, harapan.</p>
+
+        <h3>Color Palette</h3>
+        <div class="palette" style="margin-bottom: 30px;">
+          <div class="swatch" style="background: #2F5D50;"><div class="swatch-label">Forest Hope</div></div>
+          <div class="swatch" style="background: #7FA75A;"><div class="swatch-label">Growing Leaf</div></div>
+          <div class="swatch" style="background: #E6B84A;"><div class="swatch-label">Morning Light</div></div>
+          <div class="swatch" style="background: #F7F3EB; border: 1px solid rgba(0,0,0,0.1);"><div class="swatch-label">Soft Paper</div></div>
+          <div class="swatch" style="background: #22312B;"><div class="swatch-label">Deep Reflection</div></div>
+        </div>
+
+        <h3>Typography</h3>
+        <ul class="editorial-list">
+          <li><strong>Plus Jakarta Sans</strong> — headings and UI</li>
+          <li><strong>Inter</strong> — body and system text</li>
+          <li><strong>Cormorant Garamond</strong> — reflections and quotations</li>
+        </ul>
+      </div>
+      <div class="page-number">25</div>
+    `
+  },
+  // 26: Decision Framework
+  {
+    tocTitle: 'XIV · Decision Framework',
+    content: `
+      <div class="running-header"><span>Part XIV · Framework</span></div>
+      <div class="page-content">
+        <div class="section-label">Part Fourteen</div>
+        <h2 style="font-size: 26px;">The Constitutional<br><em style="color: var(--forest-hope); font-style: italic;">Review</em></h2>
+        <p class="lead">Setiap fitur, perubahan desain, penggunaan AI, atau keputusan bisnis harus melalui tujuh pertanyaan ini.</p>
+        
+        <ul class="editorial-list numbered">
+          <li><strong>Human:</strong> Apakah ini benar-benar membantu manusia?</li>
+          <li><strong>Goodness:</strong> Apakah ini menghormati berbagai bentuk pengalaman?</li>
+          <li><strong>Privacy:</strong> Apakah ini menjaga kepercayaan pengguna?</li>
+          <li><strong>Listening:</strong> Apakah ini memahami kebutuhan sebelum merespons?</li>
+          <li><strong>Reflection:</strong> Apakah ini membuka perspektif tanpa menggurui?</li>
+          <li><strong>Meaning:</strong> Apakah ini menambah makna?</li>
+          <li><strong>Growth:</strong> Apakah ini memberi ruang bagi pertumbuhan?</li>
+        </ul>
+
+        <h3>Decision Outcomes</h3>
+        <div class="principle-card">
+          <div class="principle-num">Outcome A</div>
+          <div class="principle-title">Accept</div>
+          <p class="principle-desc">Selaras dengan seluruh prinsip dan dapat dilanjutkan.</p>
+        </div>
+        <div class="principle-card">
+          <div class="principle-num">Outcome B</div>
+          <div class="principle-title">Revise</div>
+          <p class="principle-desc">Memiliki nilai, tetapi perlu perubahan agar selaras.</p>
+        </div>
+        <div class="principle-card">
+          <div class="principle-num">Outcome C</div>
+          <div class="principle-title">Reject</div>
+          <p class="principle-desc">Bertentangan dengan prinsip fundamental.</p>
+        </div>
+      </div>
+      <div class="page-number">26</div>
+    `
+  },
+  // 27: Success Measurement
+  {
+    tocTitle: 'XV · Success Measurement',
+    content: `
+      <div class="running-header"><span>Part XV · Success</span></div>
+      <div class="page-content">
+        <div class="section-label">Part Fifteen</div>
+        <h2 style="font-size: 26px;">What Does <em style="color: var(--forest-hope); font-style: italic;">Success</em> Mean?</h2>
+        <p class="lead">Keberhasilan amanharini tidak hanya diukur melalui pertumbuhan pengguna.</p>
+        
+        <h3>Experience Metrics</h3>
+        <ul class="editorial-list">
+          <li>Pengguna merasa aman menyimpan pengalaman</li>
+          <li>Pengguna memahami kendali privasinya</li>
+          <li>Pengguna merasa respons AI relevan</li>
+          <li>Pengguna merasa tidak dihakimi</li>
+          <li>Pengguna dapat menemukan kembali catatan bermakna</li>
+        </ul>
+
+        <h3>Trust Metrics</h3>
+        <ul class="editorial-list">
+          <li>Privacy comprehension</li>
+          <li>User control satisfaction</li>
+          <li>Perceived safety</li>
+          <li>AI transparency</li>
+        </ul>
+
+        <div class="pull-quote" style="font-size: 16px; margin-top: 20px;">
+          Apakah amanharini membantu seseorang lebih menyadari kebaikan dan makna dalam kehidupannya? Jika jawabannya tidak, pertumbuhan angka tidak cukup.
+        </div>
+      </div>
+      <div class="page-number">27</div>
+    `
+  },
+  // 28: Long-Term Vision
+  {
+    tocTitle: 'XVI · Long-Term Vision',
+    content: `
+      <div class="running-header"><span>Part XVI · Vision</span></div>
+      <div class="page-content">
+        <div class="section-label">Part Sixteen</div>
+        <h2 style="font-size: 26px;">A Living Archive<br>of <em style="color: var(--forest-hope); font-style: italic;">Goodness</em></h2>
+        <p class="lead">Dalam jangka panjang, amanharini dapat berkembang menjadi Living Archive of Goodness.</p>
+        
+        <p>Kebaikan yang pernah dilakukan. Kebaikan yang pernah diterima. Orang-orang yang pernah hadir. Momen sederhana yang pernah berarti.</p>
+
+        <div class="pull-quote">
+          Ini bukan sekadar arsip aktivitas. Ini adalah arsip perjalanan manusia.
+        </div>
+
+        <p>Sebuah tempat untuk melihat kembali kehidupan dengan lebih utuh. Bukan untuk menyesali masa lalu. Bukan untuk mengukur pencapaian. Tetapi untuk menyadari bahwa kehidupan terdiri dari begitu banyak momen yang layak diperhatikan.</p>
+
+        <div class="callout" style="margin-top: 24px;">
+          <div class="callout-label">The Vision</div>
+          <p class="callout-text">Perjalanan menjadi manusia yang terus bertumbuh. Hal-hal yang dahulu belum dipahami.</p>
+        </div>
+      </div>
+      <div class="page-number">28</div>
+    `
+  },
+  // 29: Final Constitution
+  {
+    tocTitle: 'XVII · The Promise',
+    content: `
+      <div class="running-header"><span>Part XVII · Promise</span></div>
+      <div class="page-content">
+        <div class="section-label">Part Seventeen</div>
+        <h2 style="font-size: 28px;">The Amanharini<br><em style="color: var(--forest-hope); font-style: italic;">Promise</em></h2>
+        
+        <p class="drop-cap">Kami percaya bahwa kebaikan hadir dalam berbagai bentuk. Kadang melalui sesuatu yang kita lakukan. Kadang melalui sesuatu yang diberikan orang lain. Kadang melalui sesuatu yang kita saksikan.</p>
+        
+        <p>Kami percaya bahwa setiap manusia memiliki perjalanan yang berbeda. Tidak semua hari mudah. Tidak semua pengalaman menyenangkan. Karena itu, kami tidak ingin menghakimi, membandingkan, atau memaksakan.</p>
+
+        <p>Kami ingin menyediakan ruang yang aman untuk memperhatikan kehidupan. Ruang untuk mencatat tanpa tekanan. Ruang untuk didengarkan tanpa dihakimi.</p>
+
+        <div class="pull-quote">
+          Kami percaya teknologi seharusnya membuat manusia semakin manusiawi. Bukan semakin sibuk. Bukan semakin bergantung.
+        </div>
+
+        <p style="text-align: center; font-family: 'Cormorant Garamond', serif; font-size: 18px; font-style: italic; color: var(--forest-hope); margin-top: 24px;">
+          Rooted in love.<br>
+          Built on trust.<br>
+          Growing through reflection.
+        </p>
+      </div>
+      <div class="page-number">29</div>
+    `
+  },
+  // 30: Appendix A
+  {
+    tocTitle: 'Appendix A · One-Page Constitution',
+    content: `
+      <div class="running-header"><span>Appendix A</span></div>
+      <div class="page-content">
+        <div class="section-label">Appendix A</div>
+        <h2 style="font-size: 24px;">One-Page Product<br><em style="color: var(--forest-hope); font-style: italic;">Constitution</em></h2>
+        
+        <div style="margin-top: 16px; font-size: 12px; line-height: 1.8;">
+          <div style="display: flex; padding: 7px 0; border-bottom: 1px dotted rgba(47, 93, 80, 0.2);">
+            <strong style="min-width: 110px; font-family: 'Plus Jakarta Sans'; color: var(--forest-hope); font-size: 9px; letter-spacing: 1px; text-transform: uppercase;">Product</strong>
+            <span>Personal Goodness & Reflection Companion</span>
+          </div>
+          <div style="display: flex; padding: 7px 0; border-bottom: 1px dotted rgba(47, 93, 80, 0.2);">
+            <strong style="min-width: 110px; font-family: 'Plus Jakarta Sans'; color: var(--forest-hope); font-size: 9px; letter-spacing: 1px; text-transform: uppercase;">Purpose</strong>
+            <span>Help people notice goodness in everyday life</span>
+          </div>
+          <div style="display: flex; padding: 7px 0; border-bottom: 1px dotted rgba(47, 93, 80, 0.2);">
+            <strong style="min-width: 110px; font-family: 'Plus Jakarta Sans'; color: var(--forest-hope); font-size: 9px; letter-spacing: 1px; text-transform: uppercase;">Philosophy</strong>
+            <span>Notice, don't measure</span>
+          </div>
+          <div style="display: flex; padding: 7px 0; border-bottom: 1px dotted rgba(47, 93, 80, 0.2);">
+            <strong style="min-width: 110px; font-family: 'Plus Jakarta Sans'; color: var(--forest-hope); font-size: 9px; letter-spacing: 1px; text-transform: uppercase;">Values</strong>
+            <span>Rooted in Christ's love, open to everyone</span>
+          </div>
+          <div style="display: flex; padding: 7px 0; border-bottom: 1px dotted rgba(47, 93, 80, 0.2);">
+            <strong style="min-width: 110px; font-family: 'Plus Jakarta Sans'; color: var(--forest-hope); font-size: 9px; letter-spacing: 1px; text-transform: uppercase;">Privacy</strong>
+            <span>Private by default</span>
+          </div>
+          <div style="display: flex; padding: 7px 0; border-bottom: 1px dotted rgba(47, 93, 80, 0.2);">
+            <strong style="min-width: 110px; font-family: 'Plus Jakarta Sans'; color: var(--forest-hope); font-size: 9px; letter-spacing: 1px; text-transform: uppercase;">AI</strong>
+            <span>Balanced Thoughtful Companion</span>
+          </div>
+          <div style="display: flex; padding: 7px 0; border-bottom: 1px dotted rgba(47, 93, 80, 0.2);">
+            <strong style="min-width: 110px; font-family: 'Plus Jakarta Sans'; color: var(--forest-hope); font-size: 9px; letter-spacing: 1px; text-transform: uppercase;">Design</strong>
+            <span>The interface should disappear</span>
+          </div>
+          <div style="display: flex; padding: 7px 0; border-bottom: 1px dotted rgba(47, 93, 80, 0.2);">
+            <strong style="min-width: 110px; font-family: 'Plus Jakarta Sans'; color: var(--forest-hope); font-size: 9px; letter-spacing: 1px; text-transform: uppercase;">Signature</strong>
+            <span>Goodness Tree</span>
+          </div>
+          <div style="display: flex; padding: 7px 0; border-bottom: 1px dotted rgba(47, 93, 80, 0.2);">
+            <strong style="min-width: 110px; font-family: 'Plus Jakarta Sans'; color: var(--forest-hope); font-size: 9px; letter-spacing: 1px; text-transform: uppercase;">Journey</strong>
+            <span>Notice → Capture → Reflect → Remember → Grow</span>
+          </div>
+          <div style="display: flex; padding: 7px 0; border-bottom: 1px dotted rgba(47, 93, 80, 0.2);">
+            <strong style="min-width: 110px; font-family: 'Plus Jakarta Sans'; color: var(--forest-hope); font-size: 9px; letter-spacing: 1px; text-transform: uppercase;">Business</strong>
+            <span>Ethical freemium</span>
+          </div>
+          <div style="display: flex; padding: 7px 0;">
+            <strong style="min-width: 110px; font-family: 'Plus Jakarta Sans'; color: var(--forest-hope); font-size: 9px; letter-spacing: 1px; text-transform: uppercase;">Vision</strong>
+            <span>Living Archive of Goodness</span>
+          </div>
+        </div>
+      </div>
+      <div class="page-number">30</div>
+    `
+  },
+  // 31: Appendix B
+  {
+    tocTitle: 'Appendix B · Non-Negotiables',
+    content: `
+      <div class="running-header"><span>Appendix B</span></div>
+      <div class="page-content">
+        <div class="section-label">Appendix B</div>
+        <h2 style="font-size: 24px;">The Product<br><em style="color: var(--forest-hope); font-style: italic;">Non-Negotiables</em></h2>
+        <p class="lead">These are the lines we will never cross. They define who we are.</p>
+        
+        <ul class="editorial-list" style="margin-top: 20px;">
+          <li>No goodness scores</li>
+          <li>No moral rankings</li>
+          <li>No forced positivity</li>
+          <li>No guilt-based streaks</li>
+          <li>No withering tree for inactivity</li>
+          <li>No automatic public sharing</li>
+          <li>No selling personal journal data</li>
+          <li>No hidden psychological profiling</li>
+          <li>No forced religious interpretation</li>
+          <li>No AI preaching or moral judgment</li>
+          <li>No engagement manipulation</li>
+          <li>No feature that compromises human dignity</li>
+        </ul>
+
+        <div class="callout" style="margin-top: 24px;">
+          <div class="callout-label">The Experience Test</div>
+          <p class="callout-text" style="font-size: 12px; line-height: 1.7;">Before releasing any feature, ask: Does it make the experience more human? Does it respect freedom? Does it protect privacy? Does it help notice meaning? Does it avoid pressure?</p>
+        </div>
+      </div>
+      <div class="page-number">31</div>
+    `
+  },
+  // 32: Back cover
+  {
+    tocTitle: '— fin —',
+    content: `
+      <div class="back-cover">
+        <div class="back-cover-content">
+          <svg viewBox="0 0 100 100" width="100" height="100" fill="none" style="margin-bottom: 20px;">
+            <circle cx="50" cy="35" r="25" fill="#7FA75A" opacity="0.6"/>
+            <circle cx="35" cy="45" r="18" fill="#7FA75A" opacity="0.5"/>
+            <circle cx="65" cy="45" r="18" fill="#7FA75A" opacity="0.5"/>
+            <rect x="47" y="55" width="6" height="30" fill="#E6B84A" opacity="0.8"/>
+            <circle cx="50" cy="30" r="3" fill="#E6B84A"/>
+            <circle cx="40" cy="40" r="2" fill="#E6B84A" opacity="0.7"/>
+            <circle cx="60" cy="38" r="2" fill="#E6B84A" opacity="0.7"/>
+          </svg>
+          <div class="back-cover-logo">amanharini</div>
+          <div class="back-cover-tagline">— A little good, every day —</div>
+          <div class="back-cover-quote">
+            "Kehidupan terdiri dari begitu banyak momen yang layak diperhatikan. Kadang kita hanya perlu berhenti sejenak untuk menyadarinya."
+          </div>
+          <div class="back-cover-footer">
+            Rooted in love · Built on trust · Growing through reflection<br>
+            Product Constitution · Version 1.0 · December 2026
+          </div>
+        </div>
+      </div>
+    `
+  }
+];
+
+// Build pages
+const track = document.getElementById('track');
+let currentPageIndex = 0;
+let isAnimating = false;
+
+pages.forEach((pageData, index) => {
+  const page = document.createElement('div');
+  page.className = 'page';
+  page.dataset.index = index;
+  page.innerHTML = pageData.content + '<div class="page-shadow"></div>';
+  track.appendChild(page);
+});
+
+// Build TOC modal list
+const tocModalList = document.getElementById('tocModalList');
+pages.forEach((pageData, index) => {
+  if (index === 0) return; // skip cover
+  const li = document.createElement('li');
+  li.className = 'toc-modal-item';
+  li.innerHTML = `
+    <span class="toc-number">${String(index + 1).padStart(2, '0')}</span>
+    <span class="toc-text">${pageData.tocTitle || 'Page ' + (index + 1)}</span>
+    <span class="toc-page-num">${String(index + 1).padStart(2, '0')}</span>
+  `;
+  li.addEventListener('click', () => {
+    goToPage(index);
+    closeTocModal();
+  });
+  tocModalList.appendChild(li);
+});
+
+// Build inline TOC (on page 3)
+const tocListInline = document.getElementById('tocListInline');
+if (tocListInline) {
+  const sections = [
+    { num: 'I', title: 'Product Identity', page: 4 },
+    { num: 'II', title: 'Foundational Philosophy', page: 6 },
+    { num: 'III', title: 'The Seven Principles', page: 9 },
+    { num: 'IV', title: 'Experience Philosophy', page: 13 },
+    { num: 'V', title: 'AI Constitution', page: 15 },
+    { num: 'VI', title: 'Privacy, Trust & Data', page: 17 },
+    { num: 'VII', title: 'The Goodness Tree', page: 19 },
+    { num: 'VIII', title: 'Product Structure', page: 21 },
+  ];
+  sections.forEach(s => {
+    const li = document.createElement('li');
+    li.className = 'toc-item';
+    li.innerHTML = `
+      <span class="toc-number">${s.num}</span>
+      <span class="toc-text">${s.title}</span>
+      <span class="toc-page-num">${String(s.page).padStart(2, '0')}</span>
+    `;
+    li.addEventListener('click', () => goToPage(s.page - 1));
+    tocListInline.appendChild(li);
+  });
+}
+
+// Build page dots
+const pageDots = document.getElementById('pageDots');
+const maxDots = 8;
+function renderDots() {
+  pageDots.innerHTML = '';
+  if (pages.length <= maxDots) {
+    pages.forEach((_, i) => {
+      const dot = document.createElement('div');
+      dot.className = 'page-dot' + (i === currentPageIndex ? ' active' : '');
+      pageDots.appendChild(dot);
+    });
+  } else {
+    // Show subset around current
+    const total = pages.length;
+    const current = currentPageIndex;
+    const showFirst = current <= 3;
+    const showLast = current >= total - 4;
+    
+    for (let i = 0; i < total; i++) {
+      if (i === 0 || i === total - 1 || 
+          (i >= current - 1 && i <= current + 1) ||
+          (showFirst && i <= 3) ||
+          (showLast && i >= total - 4)) {
+        const dot = document.createElement('div');
+        dot.className = 'page-dot' + (i === current ? ' active' : '');
+        pageDots.appendChild(dot);
+      } else if (i === 1 && !showFirst || i === total - 2 && !showLast) {
+        const dot = document.createElement('div');
+        dot.className = 'page-dot';
+        dot.style.opacity = '0.3';
+        pageDots.appendChild(dot);
+      }
+    }
+  }
+}
+
+// Update view
+function updateView(animate = true, direction = 'forward') {
+  const allPages = document.querySelectorAll('.page');
+  
+  allPages.forEach((page, index) => {
+    page.classList.remove('active', 'flipping');
+    if (index === currentPageIndex) {
+      page.style.zIndex = 10;
+      page.style.transform = 'translateX(0)';
+      page.style.opacity = '1';
+      page.classList.add('active');
+    } else if (index < currentPageIndex) {
+      page.style.zIndex = 1;
+      page.style.transform = 'translateX(-100%)';
+      page.style.opacity = '0';
+    } else {
+      page.style.zIndex = 5;
+      page.style.transform = 'translateX(100%)';
+      page.style.opacity = '0';
+    }
+  });
+
+  // Update indicators
+  document.getElementById('currentPage').textContent = currentPageIndex + 1;
+  document.getElementById('totalPages').textContent = pages.length;
+  document.getElementById('prevBtn').disabled = currentPageIndex === 0;
+  document.getElementById('nextBtn').disabled = currentPageIndex === pages.length - 1;
+  
+  // Progress bar
+  const progress = ((currentPageIndex) / (pages.length - 1)) * 100;
+  document.getElementById('progressBar').style.width = progress + '%';
+  
+  renderDots();
+}
+
+function nextPage() {
+  if (isAnimating || currentPageIndex >= pages.length - 1) return;
+  isAnimating = true;
+  
+  const current = document.querySelectorAll('.page')[currentPageIndex];
+  current.classList.add('flipping');
+  current.style.animation = 'flipForward 0.55s cubic-bezier(0.645, 0.045, 0.355, 1) forwards';
+  
+  currentPageIndex++;
+  
+  setTimeout(() => {
+    current.style.animation = '';
+    updateView();
+    isAnimating = false;
+  }, 550);
+  
+  // Immediately update indicators for responsiveness
+  document.getElementById('currentPage').textContent = currentPageIndex + 1;
+  document.getElementById('prevBtn').disabled = false;
+  document.getElementById('nextBtn').disabled = currentPageIndex === pages.length - 1;
+  const progress = ((currentPageIndex) / (pages.length - 1)) * 100;
+  document.getElementById('progressBar').style.width = progress + '%';
+}
+
+function prevPage() {
+  if (isAnimating || currentPageIndex <= 0) return;
+  isAnimating = true;
+  
+  currentPageIndex--;
+  const current = document.querySelectorAll('.page')[currentPageIndex];
+  current.classList.add('flipping');
+  current.style.animation = 'flipBackward 0.55s cubic-bezier(0.645, 0.045, 0.355, 1) forwards';
+  
+  setTimeout(() => {
+    current.style.animation = '';
+    updateView();
+    isAnimating = false;
+  }, 550);
+  
+  document.getElementById('currentPage').textContent = currentPageIndex + 1;
+  document.getElementById('prevBtn').disabled = currentPageIndex === 0;
+  document.getElementById('nextBtn').disabled = false;
+  const progress = ((currentPageIndex) / (pages.length - 1)) * 100;
+  document.getElementById('progressBar').style.width = progress + '%';
+}
+
+function goToPage(index) {
+  if (isAnimating || index === currentPageIndex) return;
+  if (index < 0 || index >= pages.length) return;
+  
+  const direction = index > currentPageIndex ? 'forward' : 'backward';
+  currentPageIndex = index;
+  updateView(true, direction);
+}
+
+// Button handlers
+document.getElementById('prevBtn').addEventListener('click', prevPage);
+document.getElementById('nextBtn').addEventListener('click', nextPage);
+document.getElementById('tapLeft').addEventListener('click', prevPage);
+document.getElementById('tapRight').addEventListener('click', nextPage);
+
+// TOC Modal
+const tocModal = document.getElementById('tocModal');
+document.getElementById('tocBtn').addEventListener('click', () => {
+  tocModal.classList.add('open');
+});
+document.getElementById('tocClose').addEventListener('click', closeTocModal);
+tocModal.addEventListener('click', (e) => {
+  if (e.target === tocModal) closeTocModal();
+});
+function closeTocModal() {
+  tocModal.classList.remove('open');
+}
+
+// Touch/Swipe handling
+let touchStartX = 0;
+let touchStartY = 0;
+let touchStartTime = 0;
+let isSwiping = false;
+let swipeDirection = null;
+let currentTranslate = 0;
+const SWIPE_THRESHOLD = 50;
+const VELOCITY_THRESHOLD = 0.3;
+
+const viewport = document.getElementById('viewport');
+
+viewport.addEventListener('touchstart', (e) => {
+  if (isAnimating) return;
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+  touchStartTime = Date.now();
+  isSwiping = false;
+  swipeDirection = null;
+}, { passive: true });
+
+viewport.addEventListener('touchmove', (e) => {
+  if (isAnimating) return;
+  const currentX = e.touches[0].clientX;
+  const currentY = e.touches[0].clientY;
+  const deltaX = currentX - touchStartX;
+  const deltaY = currentY - touchStartY;
+  
+  if (!swipeDirection) {
+    if (Math.abs(deltaX) > 10 || Math.abs(deltaY) > 10) {
+      swipeDirection = Math.abs(deltaX) > Math.abs(deltaY) ? 'horizontal' : 'vertical';
+    }
+  }
+  
+  if (swipeDirection === 'horizontal') {
+    isSwiping = true;
+    e.preventDefault();
+    
+    // Check boundaries
+    if ((deltaX > 0 && currentPageIndex === 0) || 
+        (deltaX < 0 && currentPageIndex === pages.length - 1)) {
+      currentTranslate = deltaX * 0.2; // rubber band
+    } else {
+      currentTranslate = deltaX;
+    }
+    
+    // Apply live transform during swipe
+    const currentPage = document.querySelectorAll('.page')[currentPageIndex];
+    const rotation = currentTranslate * 0.02;
+    currentPage.style.transition = 'none';
+    currentPage.style.transform = `translateX(${currentTranslate}px) rotateY(${rotation}deg)`;
+    
+    // Show next/prev page slightly
+    const allPages = document.querySelectorAll('.page');
+    if (currentTranslate < 0 && currentPageIndex < pages.length - 1) {
+      allPages[currentPageIndex + 1].style.transition = 'none';
+      allPages[currentPageIndex + 1].style.transform = `translateX(calc(100% + ${currentTranslate}px))`;
+      allPages[currentPageIndex + 1].style.opacity = '1';
+    } else if (currentTranslate > 0 && currentPageIndex > 0) {
+      allPages[currentPageIndex - 1].style.transition = 'none';
+      allPages[currentPageIndex - 1].style.transform = `translateX(calc(-100% + ${currentTranslate}px))`;
+      allPages[currentPageIndex - 1].style.opacity = '1';
+    }
+  }
+}, { passive: false });
+
+viewport.addEventListener('touchend', (e) => {
+  if (!isSwiping) return;
+  
+  const deltaX = e.changedTouches[0].clientX - touchStartX;
+  const deltaTime = Date.now() - touchStartTime;
+  const velocity = Math.abs(deltaX) / deltaTime;
+  
+  const allPages = document.querySelectorAll('.page');
+  
+  // Restore transitions
+  allPages.forEach(p => {
+    p.style.transition = '';
+  });
+  
+  // Determine if we should flip
+  const shouldFlip = Math.abs(deltaX) > SWIPE_THRESHOLD || velocity > VELOCITY_THRESHOLD;
+  
+  if (shouldFlip) {
+    if (deltaX < 0 && currentPageIndex < pages.length - 1) {
+      nextPage();
+    } else if (deltaX > 0 && currentPageIndex > 0) {
+      prevPage();
+    } else {
+      // Bounce back
+      allPages[currentPageIndex].style.transform = 'translateX(0) rotateY(0)';
+    }
+  } else {
+    // Bounce back
+    allPages[currentPageIndex].style.transform = 'translateX(0) rotateY(0)';
+    if (currentPageIndex < pages.length - 1) {
+      allPages[currentPageIndex + 1].style.transform = 'translateX(100%)';
+      allPages[currentPageIndex + 1].style.opacity = '0';
+    }
+    if (currentPageIndex > 0) {
+      allPages[currentPageIndex - 1].style.transform = 'translateX(-100%)';
+      allPages[currentPageIndex - 1].style.opacity = '0';
+    }
+  }
+  
+  isSwiping = false;
+  swipeDirection = null;
+  currentTranslate = 0;
+}, { passive: true });
+
+// Keyboard
+document.addEventListener('keydown', (e) => {
+  if (tocModal.classList.contains('open')) {
+    if (e.key === 'Escape') closeTocModal();
+    return;
+  }
+  if (e.key === 'ArrowRight' || e.key === ' ') {
+    e.preventDefault();
+    nextPage();
+  } else if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    prevPage();
+  } else if (e.key === 'Home') {
+    e.preventDefault();
+    goToPage(0);
+  } else if (e.key === 'End') {
+    e.preventDefault();
+    goToPage(pages.length - 1);
+  }
+});
+
+// Hide swipe hint after first interaction
+let hintHidden = false;
+function hideHint() {
+  if (hintHidden) return;
+  hintHidden = true;
+  const hint = document.getElementById('swipeHint');
+  if (hint) hint.style.display = 'none';
+}
+viewport.addEventListener('touchstart', hideHint, { once: true });
+document.getElementById('nextBtn').addEventListener('click', hideHint, { once: true });
+document.getElementById('prevBtn').addEventListener('click', hideHint, { once: true });
+
+// Initial render
+updateView(false);
+</script>
+
+</body>
+</html>
