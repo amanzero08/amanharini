@@ -114,3 +114,25 @@ export const aiReflections = pgTable(
       .where(sql`${table.deletedAt} IS NULL`),
   ]
 );
+
+export const deletionRequests = pgTable(
+  "deletion_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull(),
+    receiptTokenHash: text("receipt_token_hash").notNull().unique(),
+    status: text("status").notNull().default("processing"),
+    errorCode: text("error_code"),
+    expiresAt: timestamp("expires_at", { withTimezone: true })
+      .notNull()
+      .default(sql`now() + interval '7 days'`),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (table) => [check("deletion_requests_status_valid", sql`${table.status} IN ('processing', 'completed', 'failed')`)]
+);
+
+export const deletionReconciliationLog = pgTable("deletion_reconciliation_log", {
+  userId: uuid("user_id").primaryKey(),
+  deletedAt: timestamp("deleted_at", { withTimezone: true }).notNull().defaultNow(),
+});

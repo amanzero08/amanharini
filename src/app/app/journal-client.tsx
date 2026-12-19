@@ -48,6 +48,10 @@ export function JournalClient({
   const [aiBusy, setAiBusy] = useState(false);
   const [aiFailedKey, setAiFailedKey] = useState<string | null>(null);
   const aiAbortRef = useRef<AbortController | null>(null);
+  const [exportIncludeAi, setExportIncludeAi] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteConfirm, setDeleteConfirm] = useState("");
+  const [deletionReceipt, setDeletionReceipt] = useState<{ requestId: string; receiptToken: string; status: string } | null>(null);
   const [draft, setDraft] = useState("");
   const [draftSourceType, setDraftSourceType] = useState<"text" | "voice_transcript">("text");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -307,9 +311,98 @@ export function JournalClient({
     }
   }
 
+  async function handleExport() {
+    setBusy(true);
+    setMessage("");
+    try {
+      const res = await fetch("/api/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ includeAi: exportIncludeAi }),
+      });
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        setMessage(json.error ?? "Gagal mengekspor data.");
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "amanharini-export.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      setMessage("Ekspor JSON berhasil diunduh. Simpan file di perangkat Anda dengan aman.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDeleteAccount(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy || deleteConfirm.trim() !== "Hapus akun dan data" || !deletePassword) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const res = await fetch("/api/account/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: deletePassword, confirmation: deleteConfirm.trim() }),
+      });
+      const json = await res.json();
+      if (json.requestId && json.receiptToken) {
+        setDeletionReceipt({ requestId: json.requestId, receiptToken: json.receiptToken, status: json.status });
+      }
+      if (!res.ok) {
+        setMessage(json.error ?? "Penghapusan akun gagal.");
+        return;
+      }
+      setDeletePassword("");
+      setDeleteConfirm("");
+      setMessage("Akun dan data aktif/soft-deleted telah dihapus. Sesi Anda telah ditutup.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleRetryDeletion() {
+    if (!deletionReceipt || busy) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const res = await fetch("/api/account/deletion-status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requestId: deletionReceipt.requestId, receiptToken: deletionReceipt.receiptToken }),
+      });
+      const json = await res.json();
+      if (res.ok) {
+        setDeletionReceipt({ ...deletionReceipt, status: json.status });
+        setMessage("Penghapusan akun selesai.");
+      } else {
+        setMessage(json.error ?? "Coba ulang penghapusan gagal.");
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <>
       {message && <p className="status" role="status">{message}</p>}
+
+      {deletionReceipt && (
+        <section className="entry" aria-labelledby="m5-deletion-receipt-title">
+          <h2 id="m5-deletion-receipt-title">Status Penghapusan Akun</h2>
+          <p>Status: <strong>{deletionReceipt.status}</strong></p>
+          <p className="hint">ID Permintaan: {deletionReceipt.requestId}</p>
+          {deletionReceipt.status === "failed" && (
+            <button type="button" disabled={busy} onClick={handleRetryDeletion}>
+              Coba ulang penghapusan
+            </button>
+          )}
+        </section>
+      )}
 
       <div className="entry">
         <label>
@@ -466,6 +559,57 @@ export function JournalClient({
               ))}
             </ul>
           )}
+          <section className="entry" aria-labelledby="m5-rights-title">
+            <h2 id="m5-rights-title">Hak Data (Ekspor &amp; Penghapusan Akun M5 Lokal)</h2>
+            <div>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={exportIncludeAi}
+                  disabled={busy}
+                  onChange={(e) => setExportIncludeAi(e.target.checked)}
+                />{" "}
+                Sertakan tanggapan AI (dipisahkan)
+              </label>{" "}
+              <button type="button" disabled={busy} onClick={handleExport}>
+                Unduh Ekspor JSON
+              </button>
+              <p className="hint">File hasil unduhan bersifat sensitif dan menjadi tanggung jawab perangkat Anda.</p>
+            </div>
+
+            <details>
+              <summary>Hapus akun dan data</summary>
+              <p className="hint">
+                Menghapus permanen seluruh catatan aktif maupun yang di-soft-delete, lanjutan, dan tanggapan AI lokal.
+                Snapshot backup tetap ada hingga TTL backup berakhir (direkonsiliasi saat restore); provider eksternal tidak aktif pada tahap ini.
+              </p>
+              <form onSubmit={handleDeleteAccount}>
+                <label htmlFor="m5-delete-password">Masukkan ulang kata sandi</label>
+                <input
+                  id="m5-delete-password"
+                  type="password"
+                  value={deletePassword}
+                  onChange={(e) => setDeletePassword(e.target.value)}
+                  required
+                />
+                <label htmlFor="m5-delete-confirm">Ketik persis: Hapus akun dan data</label>
+                <input
+                  id="m5-delete-confirm"
+                  type="text"
+                  value={deleteConfirm}
+                  onChange={(e) => setDeleteConfirm(e.target.value)}
+                  required
+                />
+                <button
+                  className="secondary"
+                  type="submit"
+                  disabled={busy || !deletePassword || deleteConfirm.trim() !== "Hapus akun dan data"}
+                >
+                  Hapus akun dan data
+                </button>
+              </form>
+            </details>
+          </section>
         </>
       )}
     </>

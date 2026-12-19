@@ -15,6 +15,13 @@
       "when": 1797684937458,
       "tag": "0001_m4_ai_reflections",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797686033418,
+      "tag": "0002_m5_data_rights",
+      "breakpoints": true
     }
   ]
 }

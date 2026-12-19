@@ -1,7 +1,7 @@
 # STATUS.md — amanharini
 
 **Last Updated:** 2026-12-19  
-**Current Milestone:** M4 — AI P0 (Local/Synthetic Implemented & Verified; External AI & `G1–G4` Remain Blocked)  
+**Current Milestone:** M5 — Data Rights & Operations (Local/Synthetic Implemented & Verified; Real-Data & Prod Ops Blocked)  
 **Acuan Utama:** `referensi/Implementation & Release Plan v.1.2.md` & `referensi/Backlog Implementasi dan Bukti.md`
 
 ---
@@ -14,11 +14,11 @@
 - **External STT, AI, Export, Account Deletion:** Masih nonaktif (`SyntheticSttAdapter` lokal tanpa panggilan jaringan; `SyntheticCompanion` tetap simulasi lokal).
 
 ### Status Pekerjaan Aktif
-- **Persiapan Dokumentasi `M5 Data Rights & Operations` (`DS-05`, `SR-02`, `Data T07/T08/T10/T12`) Selesai (Tanpa Kode):**
-  - Baseline lokal `DS-05` (direct authorized JSON download `amanharini.export.v1`, account deletion + reauth + post-logout status receipt + `deletion_reconciliation_log`, rekonsiliasi 30-day TTL vs immediate deletion, telemetri privasi, serta `Data T07/T08/T10/T12`) didokumentasikan di `referensi/M5 Data Rights & Operations Specification (DS-05).md`.
-  - `SR-02` diperbarui menjadi *Local Baseline Settled* (penutupan formal menunggu pemilik `Privacy/Legal` & `Operations` independen).
-  - **Kesimpulan Go/No-Go M5:** **GO** untuk implementasi `M5` lokal/sintetis; **NO-GO / BLOCKED** untuk hak data nyata (`G1`/`G3`) dan operasi produksi/alerting/SLO (`G3`/`G4`).
-  - **Batasan:** `G1–G4` tetap **Belum Dinilai**; dilarang menambah dependensi storage/provider, membuat kredensial, menjadwalkan penghapusan produksi, atau deploy.
+- **Implementasi M5 Data Rights & Operations Lokal/Sintetis Selesai & Terverifikasi (`28/28` E2E, `referensi/M5 Verification Evidence (Local).md`):**
+  - Migrasi `0002_m5_data_rights.sql` teruji *upgrade* & *fresh*, `supabase db advisors` (`No issues found`), RPC *snapshot* tunggal `export_user_snapshot`, serta `reconcile_deleted_accounts()` + uji SQL `Data T12` membuktikan data/akun terhapus tidak bangkit saat *restore* backup.
+  - `POST /api/export` (unduhan JSON langsung `amanharini.export.v1`, `no-store`), `POST /api/account/delete` (reautentikasi kata sandi, pencabutan sesi global, hard purge aktif & soft-deleted, `supabaseAdmin` terisolasi server-only), `GET/POST /api/account/deletion-status` (*non-enumerable receipt* + *idempotent retry*), dan `src/lib/telemetry/ops.ts`.
+  - Seluruh kasus `Data T07`, `T08`, `T10` & telemetri lulus di `tests/m5-data-rights.spec.ts`.
+  - **Batasan Penting:** Ini simulasi lokal — bukan bukti penghapusan backup produksi, kesiapan *operations/alerting*, atau persetujuan `G1–G4`.
 
 ---
 
@@ -102,7 +102,7 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 
 ### M5 — Data rights & operations (Local/Synthetic Baseline Ready; Real-Data & Prod Ops Blocked)
 - [x] Baseline lokal `DS-05` (export `amanharini.export.v1`, account deletion + reauth + rekonsiliasi restore, telemetri privasi, `Data T07/T08/T10/T12`) ditetapkan di `referensi/M5 Data Rights & Operations Specification (DS-05).md` (*Self-Reviewed*)
-- [ ] Implementasi export langsung (`/api/export`), account deletion (`/api/account/delete` + status receipt + migrasi `deletion_requests` & `deletion_reconciliation_log`), telemetri privasi, dan uji `Data T07/T08/T10/T12`
+- [x] Implementasi export langsung (`POST /api/export` + `export_user_snapshot`), account deletion (`POST /api/account/delete` + `deletion-status` + migrasi `0002_m5_data_rights.sql`), telemetri allowlist, dan uji `Data T07/T08/T10/T12` (`tests/m5-data-rights.spec.ts`)
 - [ ] Penunjukan pemilik `Privacy/Legal` & `Operations`, penetapan SLO/alerting produksi, dan review sebelum `G1`/`G3`/`G4`
 
 ### M6 — Integrated readiness & MVP release
@@ -116,16 +116,17 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 
 - **Build (`pnpm build`):** ✅ Berhasil (Next.js 16.5.3, TypeScript, static/partial/dynamic routes generated)
 - **Lint (`pnpm lint`):** ✅ 0 error (ESLint 9 / `eslint-config-next`)
-- **E2E (`pnpm test:e2e`):** ✅ **25/25 skenario passing** (`tests/journal.spec.ts`: 12, `tests/synthetic-features.spec.ts`: 4, `tests/m1-auth.spec.ts`: 2, `tests/m2-journal.spec.ts`: 2, `tests/m3-voice.spec.ts`: 3, `tests/m4-ai.spec.ts`: 2)
-- **Database (`supabase db reset --local` & `supabase db advisors --local`):** ✅ Sukses (`0000_m1_initial_schema.sql`, `No issues found`), inspeksi katalog & uji isolasi SQL `Data T01–T03` lolos (`ROLLBACK`).
+- **E2E (`pnpm test:e2e`):** ✅ **28/28 skenario passing** (`tests/journal.spec.ts`: 12, `tests/synthetic-features.spec.ts`: 4, `tests/m1-auth.spec.ts`: 2, `tests/m2-journal.spec.ts`: 2, `tests/m3-voice.spec.ts`: 3, `tests/m4-ai.spec.ts`: 2, `tests/m5-data-rights.spec.ts`: 3)
+- **Database (`supabase db reset --local` & `supabase db advisors --local`):** ✅ Sukses (`0000`, `0001`, `0002`, `No issues found`), inspeksi katalog & uji isolasi/restore SQL `Data T01–T03` & `T12` lolos (`ROLLBACK`).
 - **Catatan:** Pengujian di atas hanya memvalidasi lingkungan lokal dengan akun & data sintetis. Ini **bukan** kelulusan gate `G1–G4` atau persetujuan produksi.
 
 ---
 
 ## 6. NEXT SESSION PRIORITIES
 
-### A. Pekerjaan Implementasi Lokal / Sintetis Berikutnya (`M5 Data Rights & Operations` — Local/Synthetic Only)
-1. **Implementasi `M5` Lokal (`M5 Data Rights & Operations Specification`):** Tambah migrasi `deletion_requests` & `deletion_reconciliation_log`, endpoint `POST /api/export` (unduhan langsung `amanharini.export.v1`), `POST /api/account/delete` (dengan reauth + `deletion_receipt`), `GET /api/account/deletion-status`, helper telemetri allowlist, kontrol UI di `/app`, serta uji `Data T07`, `T08`, `T10`, `T12`.
+### A. Pekerjaan Persiapan `M6` (Integrated Readiness, Accessibility & Gate Preparation)
+1. **Audit Aksesibilitas & Responsive Web/PWA (`UX §22/24`):** Lakukan pemeriksaan keyboard navigation, `aria-live`, fokus, dan kompatibilitas mobile pada `/app` dan `/login`.
+2. **Persiapan Bukti Gate `G1–G4`:** Kumpulkan paket review untuk pemilik independen.
 
 ### B. Persiapan Non-Kode & Gate yang Tetap Diblokir (`G1–G4`)
 1. **Tunjuk Pemilik Independen (`Privacy/Legal`, `Safety`, `UX`, `Operations`):** Wajib sebelum `G1` (data/audio nyata), `G2` (AI data nyata), dan `G3/G4` (beta/rilis).
