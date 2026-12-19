@@ -1,32 +1,24 @@
 # STATUS.md — amanharini
 
 **Last Updated:** 2026-12-19  
-**Current Milestone:** M0 Core Decisions Closed (Self-Reviewed) — Ready for M1 Entry (dengan prototipe UI sintetis *in-memory* parsial)  
+**Current Milestone:** M1 — Foundation & Isolation (Local/Synthetic Implemented & Verified; `G1–G4` Remain Blocked)  
 **Acuan Utama:** `referensi/Implementation & Release Plan v.1.2.md` & `referensi/Backlog Implementasi dan Bukti.md`
 
 ---
 
 ## 1. CURRENT PROJECT STATE
 
-### Status Prototipe Saat Ini
-- **Aplikasi Web (`src/app/`):** Prototipe sintetis *in-memory* (Next.js 16.5.3, React 19.3.1, TypeScript 5.9.3, Tailwind CSS 4.3.3). Semua data hilang saat halaman dimuat ulang atau ditutup.
-- **Database, Auth, AI, STT:** Belum aktif di aplikasi. Berkas di `supabase/experiments/` hanya eksperimen SQL lokal.
-- **Fitur Prototipe yang Berjalan (Simulasi Lokal):**
-  - [x] **MVP-001:** Pencatatan jurnal personal (*in-memory* di `src/app/page.tsx`)
-  - [x] **MVP-002:** Continuation dari catatan sebelumnya (*in-memory*)
-  - [x] **MVP-005:** Pencarian teks pada catatan dan lanjutan (*in-memory*, dengan cuplikan)
-  - [x] **Soft delete (hide-only):** Menyembunyikan catatan/lanjutan dengan `deletedAt` di memori
-  - [x] **MVP-004 (Simulasi):** Respons tetap lokal (`SyntheticCompanion` di `src/app/synthetic-features.tsx`), bukan AI produksi
-  - [x] **MVP-011 (Simulasi):** Tinjauan contoh transkrip lokal (`SyntheticVoice`), tanpa akses mikrofon/STT
-  - [ ] **MVP-003:** Pengelompokan catatan serupa (belum diimplementasikan)
+### Status Prototipe & M1 Lokal Saat Ini
+- **Prototipe Sintetis (`/`):** Halaman utama *in-memory* (`src/app/page.tsx`) tetap utuh untuk demonstrasi alur UX.
+- **Pondasi M1 Lokal (`/login`, `/app`, `/api/journal`):** Tersambung ke Supabase Auth & PostgreSQL 17 lokal (`127.0.0.1:54321`) menggunakan Drizzle Kit (`src/db/schema.ts` → `supabase/migrations/0000_m1_initial_schema.sql`), *column-level grants*, trigger `SECURITY INVOKER`, RLS `TO authenticated`, `src/proxy.ts`, dan validasi CSRF `Origin`.
+- **AI, STT, Export, Account Deletion:** Masih nonaktif (`SyntheticVoice` & `SyntheticCompanion` tetap simulasi lokal).
 
 ### Status Pekerjaan Aktif
-- **Dokumentasi & Persiapan M1 Selesai (Tanpa Kode):**
-  - `M0-01` pemilik inti (`Product`, `Engineering`, `Security`, `Data`) ditunjuk sebagai proyek solo (*self-review*) di `referensi/M0-01 Owner Assignment Record.md`.
-  - Baseline `DS-01`, `DS-02` (beserta matriks lifecycle lengkap), `DS-06` (semantik pencarian M2), kriteria masuk `M1`, dan penilaian `G0` (*Approved — Self-Reviewed, Synthetic-Only*) tercatat di `referensi/M0 Alignment & Decision Records (Draft).md`.
-  - `SR-07` & `SR-09` ditutup di `Technical Architecture & Engineering Blueprint v1.3.md` dan `Semantic Review & P0 Decision Backlog v.1.0.md`; `SR-01` tercatat *Decision Settled (`DS-06`)* dengan dataset uji di `referensi/Data T06 Search Acceptance Dataset.md`.
-  - Spesifikasi siap-implementasi M1 (termasuk *column-level grants*, trigger atomik `version`, kebijakan *zero-row* tanpa kebocoran lintas akun, baseline Auth/CSRF, dan kepemilikan migrasi Drizzle Kit → `supabase/migrations/`) tersedia di `referensi/M1 Implementation Specification.md` (v1.1).
-  - **Batasan:** Pekerjaan M1 lokal/sintetis siap dimulai; **G1 (data nyata), G2 (AI data nyata), G3 (beta), dan G4 (rilis) tetap DIBLOKIR** hingga ada *independent review* & bukti target.
+- **Implementasi & Hardening M1 Lokal Selesai & Terverifikasi (`referensi/M1 Verification Evidence (Local).md`):**
+  - Migrasi awal M1 diterapkan via `supabase db reset --local`, `supabase db advisors --local` (`No issues found`), inspeksi katalog Postgres, dan uji SQL `INSERT` trigger / imutabilitas `deleted_at` lolos.
+  - Hardening `src/proxy.ts` (termasuk refresh sesi pada `/api/journal/:path*`), validasi UUID & batas panjang `50.000` karakter, serta uji E2E *mutation races* (`409 VERSION_CONFLICT`, edit-vs-delete dengan pelestarian draf UI, idempotent repeated delete `200`, uniform `404`, malformed session, CSRF `403`, method `405`) lulus `18/18`.
+  - `.env.example` ditambahkan ke repo; `.env.local` berisi nilai emulator lokal saja dan di-ignore Git.
+  - **Batasan:** `G1–G4` tetap **Belum Dinilai**; dilarang deploy atau memasukkan data jurnal pribadi nyata.
 
 ---
 
@@ -80,12 +72,13 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 - [ ] Keputusan `DS-03–DS-05, DS-07–DS-08` diselesaikan sebelum `G1/G2`
 - [x] Spesifikasi siap-implementasi M1 (`referensi/M1 Implementation Specification.md`) & penilaian `G0` (**Approved — Self-Reviewed, Synthetic Only**) selesai
 
-### M1 — Foundation & isolation
-- [ ] Setup environment, CI, dan manajemen secret server-side
-- [ ] Integrasi Supabase Auth & manajemen sesi terverifikasi
-- [ ] Model & migration awal (`entries`, `entry_continuations`, `profiles`, `user_settings`)
-- [ ] Server authorization, roles, grants, RLS & storage isolation
-- [ ] Uji migrasi fresh/upgrade & isolasi A/B/anonymous (`Data T01–T03, T12`)
+### M1 — Foundation & isolation (Local/Synthetic Verified)
+- [x] Setup environment (`.env.example`, `.env.local` lokal ter-ignore Git) dan batas secret server-side
+- [x] Integrasi Supabase Auth (`@supabase/ssr`, `/login`, `/app`, `src/proxy.ts`) & manajemen sesi *fail-closed* `401` + CSRF `Origin`
+- [x] Model & migration awal (`src/db/schema.ts` → `supabase/migrations/0000_m1_initial_schema.sql`: `entries`, `entry_continuations`, `profiles`, `user_settings`)
+- [x] *Column-level grants*, trigger `SECURITY INVOKER` (`version`, timestamp, `deleted_at`), dan RLS `TO authenticated`
+- [x] Uji migrasi *fresh* (`supabase db reset --local`), `supabase db advisors` (`No issues found`), dan isolasi A/B/`anon` (`Data T01–T03` SQL + E2E)
+- [ ] Uji migrasi *upgrade* (forward-only dari baseline ke revisi berikutnya) & verifikasi staging sebelum `G1`
 
 ### M2 — Journal core
 - [x] Prototipe UX *in-memory* (text capture, continuation, search, hide-only soft delete)
@@ -116,26 +109,26 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 
 ---
 
-## 5. VALIDATION RESULTS (PROTOTIPE SINTETIS)
+## 5. VALIDATION RESULTS (LOCAL / SYNTHETIC)
 
-- **Build (`pnpm build`):** ✅ Berhasil (Next.js 16.5.3, TypeScript 5.9.3, static pages generated)
+- **Build (`pnpm build`):** ✅ Berhasil (Next.js 16.5.3, TypeScript, static/partial/dynamic routes generated)
 - **Lint (`pnpm lint`):** ✅ 0 error (ESLint 9 / `eslint-config-next`)
-- **E2E (`pnpm test:e2e`):** ✅ 16/16 skenario passing (`tests/journal.spec.ts`: 12, `tests/synthetic-features.spec.ts`: 4)
-- **Catatan:** Pengujian di atas hanya memvalidasi prototipe *in-memory* sintetis. Ini **bukan** bukti isolasi database, keamanan akses, atau kelulusan gate `G0–G4`.
+- **E2E (`pnpm test:e2e`):** ✅ **18/18 skenario passing** (`tests/journal.spec.ts`: 12, `tests/synthetic-features.spec.ts`: 4, `tests/m1-auth.spec.ts`: 2)
+- **Database (`supabase db reset --local` & `supabase db advisors --local`):** ✅ Sukses (`0000_m1_initial_schema.sql`, `No issues found`), inspeksi katalog & uji isolasi SQL `Data T01–T03` lolos (`ROLLBACK`).
+- **Catatan:** Pengujian di atas hanya memvalidasi lingkungan lokal dengan akun & data sintetis. Ini **bukan** kelulusan gate `G1–G4` atau persetujuan produksi.
 
 ---
 
 ## 6. NEXT SESSION PRIORITIES
 
-### A. Pekerjaan Implementasi Lokal / Sintetis (`M1` — Unblocked)
-1. **Setup Environment & Migrasi M1 (`M1 Specification §1–§4, §6`):** Buat `.env.example` (tanpa nilai rahasia) dan minta izin untuk `.env.local`; terapkan migrasi awal (`profiles`, `user_settings`, `entries`, `entry_continuations` dengan `version`, *composite FK*, trigger `set_updated_at`, `REVOKE`/`GRANT` eksplisit, dan RLS).
-2. **Integrasi Auth & Sesi Server (`M1 Specification §5`):** Pasang `@supabase/supabase-js` & `@supabase/ssr` (setelah persetujuan dependency), terapkan sign-up/sign-in/sign-out dan fail-closed `401` via `getUser()`.
-3. **Jalankan Uji Isolasi & Migrasi (`Data T01–T03`, `T12`):** Verifikasi isolasi Account A / Account B / `anon`, penolakan spoofing `user_id` & parent lintas akun, serta migrasi *fresh/upgrade* di Supabase lokal.
+### A. Pekerjaan Implementasi Lokal / Sintetis (`M2` — Journal Core & Search)
+1. **Lanjutkan ke `M2` (Persistensi Penuh & Continuation):** Tambahkan endpoint/aksi `entry_continuations` + pencarian `DS-06` dan jalankan seluruh 11 kasus uji `Data T06` (`referensi/Data T06 Search Acceptance Dataset.md`), serta perbarui `Blueprint §7.7` untuk menutup `SR-01`.
+2. **Uji Konflik `version` & *Upgrade* Migration:** Tambahkan uji E2E `409 Conflict` (`Data T11`) dan uji *forward-only upgrade migration* (`Data T12`) saat migrasi berikutnya dibuat.
 
 ### B. Persiapan Non-Kode & Gate yang Tetap Diblokir (`G1–G4`)
 1. **Tunjuk Pemilik Independen (`Privacy/Legal`, `Safety`, `UX`, `Operations`):** Wajib sebelum `G1` (data nyata), `G2` (AI data nyata), dan `G3/G4` (beta/rilis).
-2. **Selesaikan Keputusan Tersisa (`DS-03–DS-05`, `DS-07–DS-08`) & `SR-01–SR-06, SR-08`:** Termasuk due diligence provider AI/STT, protokol safety, dasar hukum wilayah, serta retensi/ekspor/account deletion.
-3. **Larangan Deployment / Data Pribadi:** Status "M1 siap" hanya berlaku untuk pengembangan lokal/sintetis; **bukan** izin deploy atau memproses data jurnal pribadi nyata.
+2. **Selesaikan Keputusan Tersisa (`DS-03–DS-05`, `DS-07–DS-08`) & `SR-02–SR-06, SR-08`.**
+3. **Larangan Deployment / Data Pribadi:** Dilarang deploy atau memproses data pribadi nyata sebelum `G1–G4` dinilai dan disetujui.
 
 ---
 
