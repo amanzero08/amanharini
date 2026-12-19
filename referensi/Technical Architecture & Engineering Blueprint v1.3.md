@@ -495,16 +495,14 @@ Tanggung jawab:
 - Consent history.
 - Access policy.
 
-7.7 Search
+7.7 Search (`DS-06` / `SR-01` Aligned)
 
 Tanggung jawab:
 
-- Basic text search.
+- Basic text search (pencocokan frasa literal & kata pada konten asli `entries` dan `entry_continuations` dengan normalisasi spasi/huruf `id`/Unicode per `DS-06`, terverifikasi `Data T06-01–T06-11`).
 - Date filtering (P1).
-- Search indexing.
+- Optimasi indeks / PostgreSQL FTS (kandidat opsional pasca-P0 bila tetap memenuhi seluruh `Data T06`).
 - Future semantic search.
-
-PostgreSQL full-text search adalah kandidat, bukan jaminan kecocokan kata atau frasa; perilaku final dan dataset bahasa wajib ditentukan dan diuji sesuai §20.1 serta Data T06.
 
 ---
 
@@ -1392,9 +1390,7 @@ PART X — SEARCH ARCHITECTURE
 
 20.1 MVP
 
-P0 mencakup pencarian kata atau frasa pada konten entry dan continuation milik pengguna, dengan hasil yang menunjukkan bagian yang cocok. Konten AI tidak termasuk. Pagination dan urutan hasil harus terdefinisi dan diuji.
-
-PostgreSQL full-text search adalah pendekatan awal, bukan jaminan kecocokan frasa literal atau substring. Perilaku pencocokan, bahasa, indeks, dan kebutuhan mekanisme tambahan harus ditetapkan serta diuji terhadap acceptance criteria PRD dan UX.
+P0 mencakup pencarian kata atau frasa literal pada konten `entries` dan `entry_continuations` milik pengguna (dikelompokkan ke parent, mengecualikan item/parent terhapus, tanpa konten AI, dan tanpa logging query/snippet) sesuai `DS-06` dan `Data T06-01–T06-11`. PostgreSQL full-text search bersifat kandidat optimasi opsional, bukan syarat P0 yang mengorbankan kecocokan frasa literal.
 
 Filter tanggal, navigasi tanggal, dan pilihan sort tambahan adalah P1; jangan menjadikannya syarat P0.
 

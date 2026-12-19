@@ -1,7 +1,7 @@
 # STATUS.md — amanharini
 
 **Last Updated:** 2026-12-19  
-**Current Milestone:** M1 — Foundation & Isolation (Local/Synthetic Implemented & Verified; `G1–G4` Remain Blocked)  
+**Current Milestone:** M2 — Journal Core (Local/Synthetic Implemented & Verified; `G1–G4` Remain Blocked)  
 **Acuan Utama:** `referensi/Implementation & Release Plan v.1.2.md` & `referensi/Backlog Implementasi dan Bukti.md`
 
 ---
@@ -10,14 +10,14 @@
 
 ### Status Prototipe & M1 Lokal Saat Ini
 - **Prototipe Sintetis (`/`):** Halaman utama *in-memory* (`src/app/page.tsx`) tetap utuh untuk demonstrasi alur UX.
-- **Pondasi M1 Lokal (`/login`, `/app`, `/api/journal`):** Tersambung ke Supabase Auth & PostgreSQL 17 lokal (`127.0.0.1:54321`) menggunakan Drizzle Kit (`src/db/schema.ts` → `supabase/migrations/0000_m1_initial_schema.sql`), *column-level grants*, trigger `SECURITY INVOKER`, RLS `TO authenticated`, `src/proxy.ts`, dan validasi CSRF `Origin`.
+- **Pondasi M1 & M2 Lokal (`/login`, `/app`, `/api/journal/**`):** Tersambung ke Supabase Auth & PostgreSQL 17 lokal (`127.0.0.1:54321`) menggunakan Drizzle Kit (`src/db/schema.ts` → `supabase/migrations/0000_m1_initial_schema.sql`), *column-level grants*, trigger `SECURITY INVOKER`, RLS `TO authenticated`, `src/proxy.ts`, validasi CSRF `Origin`, *entry continuations* (`/api/journal/[id]/continuations`, `/api/journal/continuations/[cid]`), dan pencarian `DS-06` (`/api/journal/search`).
 - **AI, STT, Export, Account Deletion:** Masih nonaktif (`SyntheticVoice` & `SyntheticCompanion` tetap simulasi lokal).
 
 ### Status Pekerjaan Aktif
-- **Implementasi & Hardening M1 Lokal Selesai & Terverifikasi (`referensi/M1 Verification Evidence (Local).md`):**
-  - Migrasi awal M1 diterapkan via `supabase db reset --local`, `supabase db advisors --local` (`No issues found`), inspeksi katalog Postgres, dan uji SQL `INSERT` trigger / imutabilitas `deleted_at` lolos.
-  - Hardening `src/proxy.ts` (termasuk refresh sesi pada `/api/journal/:path*`), validasi UUID & batas panjang `50.000` karakter, serta uji E2E *mutation races* (`409 VERSION_CONFLICT`, edit-vs-delete dengan pelestarian draf UI, idempotent repeated delete `200`, uniform `404`, malformed session, CSRF `403`, method `405`) lulus `18/18`.
-  - `.env.example` ditambahkan ke repo; `.env.local` berisi nilai emulator lokal saja dan di-ignore Git.
+- **Implementasi M2 Journal Core Lokal Selesai & Terverifikasi (`20/20` E2E, `SR-01` Closed):**
+  - *Entry continuations* dengan *optimistic `version`*, pelestarian draf saat konflik/gagal, *idempotent soft delete*, serta penutupan akses lanjutan ketika induk di-*soft-delete*.
+  - Pencarian non-AI `DS-06` dengan pengelompokan ke induk, eksklusi konten/induk terhapus, paginasi deterministik, tanpa logging query/snippet, dan seluruh 11 kasus `Data T06-01–T06-11` lulus.
+  - `Blueprint v1.3 §7.7 & §20.1` direvisi dan `SR-01` ditutup (*Self-Reviewed*).
   - **Batasan:** `G1–G4` tetap **Belum Dinilai**; dilarang deploy atau memasukkan data jurnal pribadi nyata.
 
 ---
@@ -57,7 +57,7 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 |---|---|---|---|---|---|
 | **SR-07** (`Blueprint §8.2`) | Yes (`DS-01`) | Yes (`Blueprint v1.3 §4, §8.2`) | Yes (*Self-Reviewed*) | **Closed (Self-Reviewed)** | Berbeda dari keputusan produk **`DS-07`** (usia/hukum) yang masih **Terbuka** |
 | **SR-09** (`Blueprint §9.4`) | Yes (`DS-02`) | Yes (`Blueprint v1.3 §9, §10.1`) | Yes (*Self-Reviewed*) | **Closed (Self-Reviewed)** | Standar `created_at` / `updated_at` / `deleted_at` & `version` |
-| **SR-01** (`Blueprint §7.7`) | Yes (`DS-06`) | No (`Blueprint §7.7`) | No | **Open** | Keputusan `DS-06` & dataset `Data T06` siap; revisi `Blueprint §7.7` & uji `T06` diperlukan untuk menutup |
+| **SR-01** (`Blueprint §7.7`) | Yes (`DS-06`) | Yes (`Blueprint v1.3 §7.7, §20.1`) | Yes (*Self-Reviewed*) | **Closed (Self-Reviewed)** | `Data T06-01–T06-11` lulus di `tests/m2-journal.spec.ts` |
 | **SR-02–SR-06, SR-08** | No | No | No | **Open** | Masih terbuka untuk revisi lintas dokumen sebelum `G1–G4` |
 
 ---
@@ -80,11 +80,11 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 - [x] Uji migrasi *fresh* (`supabase db reset --local`), `supabase db advisors` (`No issues found`), dan isolasi A/B/`anon` (`Data T01–T03` SQL + E2E)
 - [ ] Uji migrasi *upgrade* (forward-only dari baseline ke revisi berikutnya) & verifikasi staging sebelum `G1`
 
-### M2 — Journal core
-- [x] Prototipe UX *in-memory* (text capture, continuation, search, hide-only soft delete)
+### M2 — Journal core (Local/Synthetic Verified)
+- [x] Prototipe UX *in-memory* (`/`) dan workspace terautentikasi (`/app`) terpisah
 - [x] Aturan search (`DS-06`), konflik edit, dan lifecycle deletion (`DS-02`) ditetapkan untuk baseline lokal (*Self-Reviewed*)
-- [ ] Persistensi terotorisasi dengan penanganan kegagalan save & konflik (`version`)
-- [ ] Uji E2E alur nyata, isolasi, search `Data T06`, dan dampak edit/delete (`Data T01–T03, T05, T06, T11`)
+- [x] Persistensi terotorisasi (`entries` + `entry_continuations`) dengan penanganan kegagalan save, konflik (`version`), dan *parent-deleted lifecycle*
+- [x] Uji E2E alur nyata, isolasi, `Data T06-01–T06-11`, dan dampak edit/delete (`tests/m2-journal.spec.ts`, `tests/m1-auth.spec.ts`)
 
 ### M3 — Voice P0
 - [x] Simulasi review transkrip lokal (`SyntheticVoice`, tanpa mikrofon/STT)
@@ -113,7 +113,7 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 
 - **Build (`pnpm build`):** ✅ Berhasil (Next.js 16.5.3, TypeScript, static/partial/dynamic routes generated)
 - **Lint (`pnpm lint`):** ✅ 0 error (ESLint 9 / `eslint-config-next`)
-- **E2E (`pnpm test:e2e`):** ✅ **18/18 skenario passing** (`tests/journal.spec.ts`: 12, `tests/synthetic-features.spec.ts`: 4, `tests/m1-auth.spec.ts`: 2)
+- **E2E (`pnpm test:e2e`):** ✅ **20/20 skenario passing** (`tests/journal.spec.ts`: 12, `tests/synthetic-features.spec.ts`: 4, `tests/m1-auth.spec.ts`: 2, `tests/m2-journal.spec.ts`: 2)
 - **Database (`supabase db reset --local` & `supabase db advisors --local`):** ✅ Sukses (`0000_m1_initial_schema.sql`, `No issues found`), inspeksi katalog & uji isolasi SQL `Data T01–T03` lolos (`ROLLBACK`).
 - **Catatan:** Pengujian di atas hanya memvalidasi lingkungan lokal dengan akun & data sintetis. Ini **bukan** kelulusan gate `G1–G4` atau persetujuan produksi.
 
@@ -121,9 +121,9 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 
 ## 6. NEXT SESSION PRIORITIES
 
-### A. Pekerjaan Implementasi Lokal / Sintetis (`M2` — Journal Core & Search)
-1. **Lanjutkan ke `M2` (Persistensi Penuh & Continuation):** Tambahkan endpoint/aksi `entry_continuations` + pencarian `DS-06` dan jalankan seluruh 11 kasus uji `Data T06` (`referensi/Data T06 Search Acceptance Dataset.md`), serta perbarui `Blueprint §7.7` untuk menutup `SR-01`.
-2. **Uji Konflik `version` & *Upgrade* Migration:** Tambahkan uji E2E `409 Conflict` (`Data T11`) dan uji *forward-only upgrade migration* (`Data T12`) saat migrasi berikutnya dibuat.
+### A. Pekerjaan Implementasi Lokal / Sintetis Berikutnya (`M3` Voice P0 / `M4` AI P0 — Setelah Keputusan `DS-03`, `DS-04`, `DS-08`)
+1. **Review & Tetapkan `DS-04` (STT/AI Provider) & `DS-03` (AI Context/Revoke):** Sebelum menghubungkan provider eksternal, tetapkan kontrak *no-training*, browser support, dan lifecycle audio sementara.
+2. **Uji *Upgrade Migration* (`Data T12`):** Jalankan saat migrasi berikutnya dibuat pada M3/M4/M5.
 
 ### B. Persiapan Non-Kode & Gate yang Tetap Diblokir (`G1–G4`)
 1. **Tunjuk Pemilik Independen (`Privacy/Legal`, `Safety`, `UX`, `Operations`):** Wajib sebelum `G1` (data nyata), `G2` (AI data nyata), dan `G3/G4` (beta/rilis).

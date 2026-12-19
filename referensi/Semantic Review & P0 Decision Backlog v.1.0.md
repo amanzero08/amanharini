@@ -15,7 +15,7 @@ Review membandingkan scope P0 dan AI-D01–D07 pada enam acuan, dengan temuan te
 
 | ID | Lokasi dan temuan | Dampak | Usulan / status |
 |---|---|---|---|
-| SR-01 | Blueprint §7.7 baris 503–507 menyatakan PostgreSQL FTS cukup untuk MVP; §20.1 baris 1397–1401 dan Data §5 baris 121 menyatakan kecocokan kata/frasa belum terbukti. | FTS dipilih tanpa memenuhi frasa dan bahasa. | **Decision Settled (`DS-06`), Docs Pending:** Semantik search `DS-06` ditetapkan (frasa literal + kata tanpa stemming agresif; dataset uji `Data T06` disiapkan); tetap **Open** hingga `Blueprint §7.7` direvisi dan `T06` dijalankan. |
+| SR-01 | Blueprint §7.7 baris 503–507 menyatakan PostgreSQL FTS cukup untuk MVP; §20.1 baris 1397–1401 dan Data §5 baris 121 menyatakan kecocokan kata/frasa belum terbukti. | FTS dipilih tanpa memenuhi frasa dan bahasa. | **Closed (Self-Reviewed, 2026-12-19):** `DS-06` menetapkan pencarian frasa literal + normalisasi `id`/Unicode; `Blueprint v1.3 §7.7` & `§20.1` direvisi; seluruh kasus `Data T06-01–T06-11` lulus pada `/api/journal/search`. |
 | SR-02 | UX S-14 baris 310 menjanjikan JSON; PRD FR-13 baris 1019–1021 hanya menyarankan JSON; Data §6.4 dan Plan §4 menyatakan format belum final. | Copy mendahului keputusan format, snapshot dan retensi. | JSON terstruktur arah yang direkomendasikan; jangan terbitkan sebagai janji sampai format dan tes disetujui. |
 | SR-03 | PRD §7.1 baris 197 menyebut tanpa pembatasan usia; UX D-09 dan Plan DS-07 menyatakan usia serta dasar hukum terbuka. | Klaim akses semua usia bisa bertentangan dengan kebijakan dan keselamatan anak. | Revisi klaim menjadi aspirasi inklusif yang tunduk pada review Privacy/Legal; jangan menetapkan batas tanpa wilayah dan dasar hukum. |
 | SR-04 | UX §20 baris 425 mencantumkan explore/connect tanpa batas P0; AI §3.1 baris 41 mengecualikan explore mendalam dan connect lintas catatan; PRD §15.5 membatasi konteks. | Mode disalahartikan sebagai fitur P0 lintas entry atau refleksi mendalam. | Perjelas acknowledge/support dan refleksi ringan sesuai AI §3; explore mendalam dan connect lintas entry bukan P0. |
@@ -29,7 +29,7 @@ Review membandingkan scope P0 dan AI-D01–D07 pada enam acuan, dengan temuan te
 
 | ID | Decision Settled | Reference Docs Updated | Cross-Doc Review Completed | Formally Closed | Reviewer & Catatan |
 |---|---|---|---|---|---|
-| **SR-01** | **Yes (`DS-06`)** | No (`Blueprint §7.7`) | No | **Open** | Keputusan `DS-06` & dataset `Data T06` siap; revisi `Blueprint §7.7` & uji `T06` diperlukan untuk menutup |
+| **SR-01** | **Yes (`DS-06`)** | **Yes (`Blueprint v1.3 §7.7, §20.1`)** | **Yes (Self-Reviewed)** | **Closed (Self-Reviewed, 2026-12-19)** | `Data T06-01–T06-11` lulus di `tests/m2-journal.spec.ts` |
 | **SR-02** | No | No | No | **Open** | Terkait `DS-05` (export JSON) |
 | **SR-03** | No | No | No | **Open** | Terkait `DS-07` (usia & dasar hukum — **berbeda dari `SR-07`**) |
 | **SR-04** | No | No | No | **Open** | Terkait batas mode AI P0 (`UX §20` vs `AI §3.1`) |
