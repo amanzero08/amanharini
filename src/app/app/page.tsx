@@ -1,8 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { BrandMark } from "@/components/brand-assets";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { ensureProfileAndSettings, requireVerifiedUser } from "@/lib/supabase/server";
 import { JournalClient } from "./journal-client";
 
@@ -34,21 +32,28 @@ async function ProtectedJournalContent() {
     auth.supabase.from("profiles").select("display_name, timezone, locale").eq("user_id", auth.user.id).maybeSingle(),
   ]);
 
+  let latestReflection: { content: string; response_type: string } | null = null;
+  if (entries && entries.length > 0) {
+    const { data: refData } = await auth.supabase
+      .from("ai_reflections")
+      .select("content, response_type")
+      .eq("entry_id", entries[0].id)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    latestReflection = refData ?? null;
+  }
+
   return (
     <section className="workspace app-workspace" aria-labelledby="app-title">
-      <div className="app-heading-row">
-        <div>
-          <h1 id="app-title">amanharini</h1>
-          <p className="hint">{auth.user.email}</p>
-        </div>
-        <form action={signOut}>
-          <button className="secondary compact-action" type="submit">Keluar</button>
-        </form>
-      </div>
       <JournalClient
         initialEntries={entries ?? []}
         initialAiEnabled={settings?.ai_enabled ?? false}
         initialProfile={profile ?? { display_name: null, timezone: null, locale: null }}
+        initialLatestReflection={latestReflection}
+        userEmail={auth.user.email ?? ""}
+        signOutAction={signOut}
       />
     </section>
   );
@@ -57,18 +62,6 @@ async function ProtectedJournalContent() {
 export default function ProtectedAppPage() {
   return (
     <main className="shell">
-      <header className="header">
-        <span className="brand">
-          <BrandMark size={28} />
-        </span>
-        <div className="header-actions">
-          <ThemeToggle />
-          <span className="badge">Sintetis</span>
-        </div>
-      </header>
-      <div className="prototype-notice" role="note">
-        Hanya untuk pengujian lokal dengan data sintetis. AI dan transkripsi menggunakan simulasi lokal, bukan provider eksternal; jangan masukkan data pribadi.
-      </div>
       <Suspense fallback={<p className="hint">Memuat ruang jurnal…</p>}>
         <ProtectedJournalContent />
       </Suspense>

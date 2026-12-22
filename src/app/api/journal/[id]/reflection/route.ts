@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { AI_PROMPT_VERSION, AI_TIMEOUT_MS, SyntheticAiAdapter, buildL0L1Context } from "@/lib/ai/ai-adapter";
+import { AI_TIMEOUT_MS, THOUGHTFUL_COMPANION_SYSTEM_PROMPT, buildL0L1Context, createAiAdapter } from "@/lib/ai/ai-adapter";
 import { verifySameOrigin } from "@/lib/security/csrf";
 import { requireVerifiedUser } from "@/lib/supabase/server";
 
@@ -142,9 +142,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
     let generated;
     try {
-      const adapter = new SyntheticAiAdapter();
+      const adapter = createAiAdapter();
       generated = await adapter.generateReflection({
-        systemPrompt: AI_PROMPT_VERSION,
+        systemPrompt: THOUGHTFUL_COMPANION_SYSTEM_PROMPT,
         contextText: ctx.contextText,
         signal: controller.signal,
       });

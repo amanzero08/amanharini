@@ -147,8 +147,18 @@ export function GoodnessTree({
             return (
               <g
                 key={moment.id}
+                role="button"
+                tabIndex={0}
+                className="tree-orb-btn"
+                aria-pressed={isSelected}
+                aria-label={`Pilih momen cahaya ${idx + 1}`}
                 onClick={() => setActiveId(isSelected ? null : moment.id)}
-                style={{ cursor: "pointer" }}
+                onKeyDown={(ev) => {
+                  if (ev.key === "Enter" || ev.key === " ") {
+                    ev.preventDefault();
+                    setActiveId(isSelected ? null : moment.id);
+                  }
+                }}
               >
                 <circle
                   cx={pos.cx}
@@ -175,26 +185,6 @@ export function GoodnessTree({
 
       {visibleMoments.length > 0 ? (
         <>
-          <ul className="tree-node-list" aria-label="Momen cahaya di Goodness Tree">
-            {visibleMoments.map((moment, idx) => {
-              const isSelected = activeId === moment.id;
-              return (
-                <li key={moment.id}>
-                  <button
-                    type="button"
-                    className="tree-node-btn"
-                    aria-pressed={isSelected}
-                    aria-label={`Lihat momen cahaya ${idx + 1}`}
-                    onClick={() => setActiveId(isSelected ? null : moment.id)}
-                  >
-                    <span className="tree-node-dot" aria-hidden="true" />
-                    <span>Momen {idx + 1}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-
           {selectedMoment && (
             <div className="entry" role="region" aria-label="Pratinjau momen terpilih">
               <p className="ui-label inline-icon-heading">

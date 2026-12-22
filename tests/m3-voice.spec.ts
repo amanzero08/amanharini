@@ -93,7 +93,7 @@ test.describe("M3 Voice P0: Data T09-01..T09-09 Lifecycle & Cleanup", () => {
     await page2.getByRole("button", { name: "Mulai rekam suara" }).click();
     await expect(page2.getByText("Rekam suara tidak tersedia di browser ini.")).toBeVisible();
     await page2.getByLabel("Catatan sintetis (tersimpan di Supabase lokal)").fill("Fallback manual berhasil");
-    await page2.getByRole("button", { name: "Simpan catatan" }).click();
+    await page2.getByRole("button", { name: "Simpan", exact: true }).click();
     await expect(page2.getByText("Fallback manual berhasil")).toBeVisible();
     await ctx2.close();
   });
@@ -117,7 +117,7 @@ test.describe("M3 Voice P0: Data T09-01..T09-09 Lifecycle & Cleanup", () => {
     await page.getByRole("button", { name: "Masukkan ke draf" }).click();
 
     await expect(page.getByLabel("Catatan sintetis (tersimpan di Supabase lokal)")).toHaveValue("Transkrip suara sintetis yang sudah ditinjau");
-    await page.getByRole("button", { name: "Simpan catatan" }).click();
+    await page.getByRole("button", { name: "Simpan", exact: true }).click();
     await expect(page.getByText("Catatan sintetis tersimpan di database lokal.")).toBeVisible();
 
     const listRes = await page.request.get("/api/journal");
@@ -173,12 +173,12 @@ test.describe("M3 Voice P0: Data T09-01..T09-09 Lifecycle & Cleanup", () => {
     // Verify we navigated cleanly; evaluate on new page isn't needed—let's test unmount within /app via opening detail instead!
     await page.goto("/app");
     await page.getByLabel("Catatan sintetis (tersimpan di Supabase lokal)").fill("Catatan untuk unmount test");
-    await page.getByRole("button", { name: "Simpan catatan" }).click();
+    await page.getByRole("button", { name: "Simpan", exact: true }).click();
     await expect(page.getByText("Catatan untuk unmount test")).toBeVisible();
     await page.getByRole("button", { name: "Today" }).click();
     await page.getByRole("button", { name: "Mulai rekam suara" }).click();
     const stopsBeforeDetail = await page.evaluate(() => (window as unknown as { __M3_TRACK_STOP_COUNT__: number }).__M3_TRACK_STOP_COUNT__);
-    await page.getByRole("button", { name: "My Journal" }).click();
+    await page.getByRole("button", { name: "Journal" }).click();
     await expect(page.getByRole("heading", { name: "Arsip Catatan Pribadi" })).toBeVisible();
     const stopsAfterDetail = await page.evaluate(() => (window as unknown as { __M3_TRACK_STOP_COUNT__: number }).__M3_TRACK_STOP_COUNT__);
     expect(stopsAfterDetail).toBeGreaterThan(stopsBeforeDetail);

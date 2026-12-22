@@ -18,7 +18,7 @@ test.describe("M2 Journal Core: Continuations, Lifecycle, and Data T06-01..T06-1
     const origin = new URL(pageA.url()).origin;
 
     await pageA.getByLabel("Catatan sintetis (tersimpan di Supabase lokal)").fill("Catatan induk M2");
-    await pageA.getByRole("button", { name: "Simpan catatan" }).click();
+    await pageA.getByRole("button", { name: "Simpan", exact: true }).click();
     await expect(pageA.getByText("Catatan induk M2")).toBeVisible();
 
     await pageA.getByRole("button", { name: "Buka" }).click();
@@ -227,9 +227,9 @@ test.describe("M2 Journal Core: Continuations, Lifecycle, and Data T06-01..T06-1
 
     // UI search + open grouped result
     await pageA.reload();
-    await pageA.getByRole("button", { name: "My Journal" }).click();
+    await pageA.getByRole("button", { name: "Journal" }).click();
     await pageA.getByLabel("Cari catatan").fill("café");
-    await pageA.getByRole("button", { name: "Cari" }).click();
+    await pageA.getByLabel("Cari catatan").press("Enter");
     await expect(pageA.getByRole("button", { name: "Reset pencarian" })).toBeVisible();
     await expect(pageA.getByText("☕ café")).toBeVisible();
     await pageA.getByRole("button", { name: "Buka" }).click();

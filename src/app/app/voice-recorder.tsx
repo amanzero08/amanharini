@@ -21,6 +21,39 @@ type VoiceState =
   | "cancelled"
   | "failed";
 
+type SpeechRecognitionResultLike = {
+  isFinal: boolean;
+  0?: { transcript?: string };
+};
+
+type SpeechRecognitionEventLike = {
+  resultIndex: number;
+  results: ArrayLike<SpeechRecognitionResultLike>;
+};
+
+type SpeechRecognitionLike = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: (() => void) | null;
+  start(): void;
+  stop(): void;
+};
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
+
+function getSpeechRecognitionCtor(): SpeechRecognitionConstructor | null {
+  if (typeof window === "undefined") return null;
+  const win = window as unknown as {
+    SpeechRecognition?: SpeechRecognitionConstructor;
+    webkitSpeechRecognition?: SpeechRecognitionConstructor;
+    __AMANHARINI_TEST_STT__?: unknown;
+  };
+  if (win.__AMANHARINI_TEST_STT__) return null;
+  return win.SpeechRecognition ?? win.webkitSpeechRecognition ?? null;
+}
+
 function pickMimeType(): string | undefined {
   if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") {
     return undefined;
@@ -50,6 +83,8 @@ export function VoiceRecorder({
   const durationRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const speechTextRef = useRef("");
   const unmountedRef = useRef(false);
 
   const stopTimers = useCallback(() => {
@@ -61,6 +96,17 @@ export function VoiceRecorder({
 
   const stopMediaResources = useCallback(() => {
     stopTimers();
+    const recognition = recognitionRef.current;
+    if (recognition) {
+      recognition.onresult = null;
+      recognition.onerror = null;
+      try {
+        recognition.stop();
+      } catch {
+        // Ignore stop errors during teardown
+      }
+      recognitionRef.current = null;
+    }
     const recorder = recorderRef.current;
     if (recorder) {
       recorder.ondataavailable = null;
@@ -157,6 +203,7 @@ export function VoiceRecorder({
     }
 
     cleanupAll();
+    speechTextRef.current = "";
     setState("requesting_permission");
     setStatusText("Meminta izin mikrofon…");
     setElapsedSeconds(0);
@@ -216,9 +263,19 @@ export function VoiceRecorder({
     recorder.onstop = () => {
       const recordedChunks = chunksRef.current;
       const finalDuration = durationRef.current;
+      const liveSpeech = speechTextRef.current.trim();
+      speechTextRef.current = "";
       stopMediaResources();
 
       if (unmountedRef.current) return;
+      if (liveSpeech) {
+        audioBlobRef.current = null;
+        setCanRetry(false);
+        setTranscript(liveSpeech);
+        setState("review_edit");
+        setStatusText("Transkrip siap ditinjau dan diedit sebelum disimpan.");
+        return;
+      }
       const blob = new Blob(recordedChunks, { type: mimeType ?? "audio/webm" });
       if (blob.size > MAX_AUDIO_BYTES) {
         audioBlobRef.current = null;
@@ -233,6 +290,30 @@ export function VoiceRecorder({
     };
 
     recorder.start();
+    const SpeechCtor = getSpeechRecognitionCtor();
+    if (SpeechCtor) {
+      try {
+        const recognition = new SpeechCtor();
+        recognition.lang = DEFAULT_STT_LANGUAGE;
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.onresult = (event) => {
+          let combined = "";
+          for (let i = 0; i < event.results.length; i += 1) {
+            const segment = event.results[i]?.[0]?.transcript ?? "";
+            if (segment) combined += (combined ? " " : "") + segment.trim();
+          }
+          speechTextRef.current = combined;
+        };
+        recognition.onerror = () => {
+          // Fallback cleanly to SyntheticSttAdapter if browser speech fails
+        };
+        recognition.start();
+        recognitionRef.current = recognition;
+      } catch {
+        recognitionRef.current = null;
+      }
+    }
     setState("recording");
     setStatusText(`Merekam suara (maks ${MAX_AUDIO_DURATION_SECONDS} detik, bahasa ${DEFAULT_STT_LANGUAGE})…`);
 
@@ -267,31 +348,34 @@ export function VoiceRecorder({
     setStatusText("Transkrip dimasukkan ke draf; tekan Simpan catatan untuk menyimpan.");
   }
 
+  const isVoiceActive =
+    state === "recording" || state === "uploading_transcribing" || state === "review_edit";
+
   return (
-    <section className="entry voice-panel" aria-labelledby="m3-voice-title">
-      <h2 id="m3-voice-title" className="inline-icon-heading">
-        <SignatureIcon
-          name="voice"
-          active={state === "recording" || state === "uploading_transcribing" || state === "review_edit"}
-          className="action-icon"
-        />
-        <span>Input Suara (M3 Lokal / Sintetis)</span>
+    <div
+      className={state === "idle" ? "voice-inline-wrap" : "voice-inline-active"}
+      aria-labelledby="m3-voice-title"
+    >
+      <h2 id="m3-voice-title" className="sr-only">
+        Input Suara
       </h2>
-      <p className="hint">
-        Mikrofon hanya digunakan untuk menyiapkan transkrip draf lokal (simulasi M3, {DEFAULT_STT_LANGUAGE}, maks{" "}
-        {MAX_AUDIO_DURATION_SECONDS}s / 10 MB). Audio tidak dikirim ke provider eksternal atau disimpan permanen.
-      </p>
-      <p className="status" role="status" aria-live="polite">
+      <p className={state === "idle" ? "sr-only" : "status"} role="status" aria-live="polite">
         {statusText}
       </p>
 
       {(state === "idle" || state === "denied" || state === "unavailable" || state === "cancelled" || state === "failed") && (
-        <div>
-          <button type="button" onClick={handleStartRecording}>
-            Mulai rekam suara
-          </button>{" "}
+        <div className="voice-trigger-row">
+          <button
+            type="button"
+            className="voice-mic-circle"
+            aria-label="Mulai rekam suara"
+            title="Rekam suara"
+            onClick={handleStartRecording}
+          >
+            <SignatureIcon name="voice" active={isVoiceActive} className="action-icon" />
+          </button>
           {state === "failed" && canRetry && (
-            <button type="button" onClick={handleRetry}>
+            <button type="button" className="secondary" onClick={handleRetry}>
               Coba transkrip ulang
             </button>
           )}
@@ -305,11 +389,12 @@ export function VoiceRecorder({
       )}
 
       {state === "recording" && (
-        <div>
-          <span className="hint">Durasi: {elapsedSeconds} / {MAX_AUDIO_DURATION_SECONDS} detik</span>{" "}
+        <div className="voice-recording-row">
+          <SignatureIcon name="voice" active className="action-icon" />
+          <span className="hint">Durasi: {elapsedSeconds} / {MAX_AUDIO_DURATION_SECONDS} detik</span>
           <button className="primary" type="button" onClick={stopAndTranscribe}>
             Stop &amp; proses
-          </button>{" "}
+          </button>
           <button className="secondary" type="button" onClick={handleCancel}>
             Batal rekam
           </button>
@@ -339,6 +424,6 @@ export function VoiceRecorder({
           </button>
         </div>
       )}
-    </section>
+    </div>
   );
 }

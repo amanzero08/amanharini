@@ -23,12 +23,12 @@ test.describe("M4 AI P0: Synthetic AI-T01..T09, Idempotency, and Race Conditions
 
     // AI-T01: ai_enabled defaults to false; save does not call AI; POST reflection returns 403
     await pageA.getByRole("button", { name: "Me" }).click();
-    const aiToggle = pageA.getByLabel("Izinkan simulasi AI sintetis (M4 lokal — bukan AI produksi)");
+    const aiToggle = pageA.getByRole("switch", { name: "Izinkan AI menawarkan refleksi lembut" });
     await expect(aiToggle).not.toBeChecked();
 
     await pageA.getByRole("button", { name: "Today" }).click();
     await pageA.getByLabel("Catatan sintetis (tersimpan di Supabase lokal)").fill("Hari ini teman membantu membawa barang dengan hangat.");
-    await pageA.getByRole("button", { name: "Simpan catatan" }).click();
+    await pageA.getByRole("button", { name: "Simpan", exact: true }).click();
     await expect(pageA.getByText("Catatan sintetis tersimpan di database lokal.")).toBeVisible();
 
     const listRes = await pageA.request.get("/api/journal");
@@ -48,7 +48,7 @@ test.describe("M4 AI P0: Synthetic AI-T01..T09, Idempotency, and Race Conditions
     await expect(pageA.getByText("Izin simulasi AI sintetis M4 diaktifkan.")).toBeVisible();
 
     // Open detail & request reflection (AI-T02)
-    await pageA.getByRole("button", { name: "My Journal" }).click();
+    await pageA.getByRole("button", { name: "Journal" }).click();
     await pageA.getByRole("button", { name: "Buka" }).click();
     await expect(pageA.getByRole("heading", { name: "Detail Catatan" })).toBeVisible();
     await pageA.getByRole("button", { name: "Minta tanggapan (Simulasi M4)" }).click();

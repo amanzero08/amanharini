@@ -34,7 +34,7 @@ test("catatan terakhir dapat dibuka dari Today tanpa meminta refleksi", async ({
   await page.getByRole("button", { name: "Daftar" }).click();
   await expect(page).toHaveURL(/\/app$/);
   await page.getByLabel("Catatan sintetis (tersimpan di Supabase lokal)").fill("Momen fiktif untuk tampilan Today");
-  await page.getByRole("button", { name: "Simpan catatan" }).click();
+  await page.getByRole("button", { name: "Simpan", exact: true }).click();
   await expect(page.getByRole("status").first()).toContainText("Catatan sintetis tersimpan di database lokal.");
   await page.getByRole("button", { name: "Today", exact: true }).click();
   await expect(page.getByText("Momen fiktif untuk tampilan Today")).toBeVisible();

@@ -18,8 +18,8 @@ export const THEME_LABELS: Record<ThemeMode, string> = {
 
 export const APP_NAV_SPACES = [
   { key: "today", label: "Today", targetId: "section-today" },
-  { key: "journal", label: "My Journal", targetId: "section-journal" },
-  { key: "tree", label: "Goodness Tree", targetId: "section-tree" },
+  { key: "journal", label: "Journal", targetId: "section-journal" },
+  { key: "tree", label: "Tree", targetId: "section-tree" },
   { key: "me", label: "Me", targetId: "section-me" },
 ] as const;
 

@@ -23,7 +23,7 @@ test.describe("M6 Local Synthetic UAT & Accessibility Hardening", () => {
       await expect(page).toHaveURL(/\/app$/);
 
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expect(page.getByRole("button", { name: "Simpan catatan" })).toBeDisabled();
+      await expect(page.getByRole("button", { name: "Simpan", exact: true })).toBeDisabled();
       await expect(page.getByRole("button", { name: "Hapus akun dan data" })).toHaveCount(0); // inside closed <details>
 
       // Every visible input/textarea must have a non-empty accessible label
