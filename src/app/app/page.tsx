@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { BrandHeaderLogo } from "@/components/brand-assets";
+import { BrandMark } from "@/components/brand-assets";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ensureProfileAndSettings, requireVerifiedUser } from "@/lib/supabase/server";
 import { JournalClient } from "./journal-client";
@@ -38,9 +38,8 @@ async function ProtectedJournalContent() {
     <section className="workspace app-workspace" aria-labelledby="app-title">
       <div className="app-heading-row">
         <div>
-          <p className="eyebrow">Ruang pribadi · Lokal sintetis</p>
-          <h1 id="app-title">Simpan yang ingin kamu ingat.</h1>
-          <p className="description">Masuk sebagai <span className="ui-label">{auth.user.email}</span>. Tidak ada kewajiban menulis setiap hari.</p>
+          <h1 id="app-title">amanharini</h1>
+          <p className="hint">{auth.user.email}</p>
         </div>
         <form action={signOut}>
           <button className="secondary compact-action" type="submit">Keluar</button>
@@ -59,10 +58,12 @@ export default function ProtectedAppPage() {
   return (
     <main className="shell">
       <header className="header">
-        <BrandHeaderLogo />
+        <span className="brand">
+          <BrandMark size={28} />
+        </span>
         <div className="header-actions">
           <ThemeToggle />
-          <span className="badge">M1 Local Auth</span>
+          <span className="badge">Sintetis</span>
         </div>
       </header>
       <div className="prototype-notice" role="note">

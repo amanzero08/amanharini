@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BrandHeaderLogo, BrandMark, SignatureIcon } from "@/components/brand-assets";
+import { BrandMark, SignatureIcon } from "@/components/brand-assets";
 import { GoodnessTree } from "@/components/goodness-tree";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { formatTimestamp, PROTOTYPE_NAV_TABS, UI_CONFIG } from "@/config/ui";
@@ -126,7 +126,9 @@ export default function Home() {
   return (
     <main className="shell">
       <header className="header">
-        <BrandHeaderLogo />
+        <span className="brand">
+          <BrandMark size={28} />
+        </span>
         <div className="header-actions">
           <ThemeToggle />
           <span className="badge">Prototipe sintetis</span>

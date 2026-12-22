@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { BrandHeaderLogo, BrandMark } from "@/components/brand-assets";
+import { BrandMark } from "@/components/brand-assets";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AUTH_COPY, UI_CONFIG } from "@/config/ui";
 import { createClient } from "@/lib/supabase/client";
@@ -57,7 +57,9 @@ export default function LoginPage() {
   return (
     <main className="shell">
       <header className="header">
-        <BrandHeaderLogo />
+        <span className="brand">
+          <BrandMark size={28} />
+        </span>
         <div className="header-actions">
           <ThemeToggle />
           <span className="badge">{AUTH_COPY.badge}</span>
