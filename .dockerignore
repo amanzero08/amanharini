@@ -1,0 +1,15 @@
+.git
+.gitignore
+.vscode
+node_modules
+.next
+out
+build
+coverage
+test-results
+playwright-report
+.env*
+*.tsbuildinfo
+next-env.d.ts
+supabase/.branches
+supabase/.temp

@@ -73,3 +73,17 @@ Sesuai target `Plan-01` (*Mobile-first Web/PWA*):
   1. Pemilik `Security` (independen) dan `Privacy/Legal` telah ditunjuk di `M0-01`.
   2. `DS-07` (`UU PDP`, usia `18+`, kebijakan privasi) dan `DS-02` (TTL *soft delete*) disetujui `Privacy/Legal`.
   3. Seluruh checklist §2–§4 di atas lulus pada staging terisolasi dan ditandatangani oleh `Security` (independen), `Privacy/Legal`, `Engineering`, dan `UX`.
+
+---
+
+## 6. Mode Docker Staging Lokal (Pre-G1 Synthetic Dry-Run)
+
+Untuk menguji *production build* (`next start`) secara terisolasi di Docker sebelum menyiapkan cloud staging:
+
+1. Pastikan Supabase lokal aktif (`supabase start`) dan `.env.local` berisi kredensial lokal sintetis (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`).
+2. Jalankan build dan container staging lokal:
+   ```powershell
+   docker compose --env-file .env.local -f docker-compose.staging.yml up --build
+   ```
+3. Catatan jaringan container → host (Windows Docker Desktop): jika SSR di dalam container perlu memanggil Supabase di host, gunakan `http://host.docker.internal:54321` pada env container (atau jalankan verifikasi browser melalui `http://localhost:3000`).
+4. **Batas Dry-Run:** Pengujian pada Docker lokal ini hanya merupakan **Dry-Run Teknis Sintetis** dan **bukan** pengganti cloud staging atau persetujuan independen `G1`.
