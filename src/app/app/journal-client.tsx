@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { BrandMark, SignatureIcon } from "@/components/brand-assets";
+import { GoodnessTree } from "@/components/goodness-tree";
 import type { GroupedSearchResult } from "@/lib/journal/search";
 import { VoiceRecorder } from "./voice-recorder";
 
@@ -460,13 +461,6 @@ export function JournalClient({
         </section>
       )}
 
-      <div className="entry">
-        <label>
-          <input type="checkbox" checked={aiEnabled} disabled={busy} onChange={(e) => handleToggleAi(e.target.checked)} />{" "}
-          Izinkan simulasi AI sintetis (M4 lokal — bukan AI produksi)
-        </label>
-      </div>
-
       {selectedEntry ? (
         <section aria-labelledby="m2-detail-title">
           <h2 id="m2-detail-title">Detail Catatan</h2>
@@ -517,7 +511,7 @@ export function JournalClient({
             <button className="primary" type="submit" disabled={busy || !contDraft.trim()}>Tambahkan lanjutan</button>
           </form>
 
-          <section className="entry" aria-labelledby="m4-ai-title">
+          <section className="ai-panel" aria-labelledby="m4-ai-title">
             <h3 id="m4-ai-title" className="inline-icon-heading">
               <SignatureIcon name="reflect" active={aiBusy || reflections.length > 0} className="action-icon" />
               <span>Pendamping Refleksi (Simulasi AI M4 Sintetis)</span>
@@ -553,81 +547,98 @@ export function JournalClient({
         </section>
       ) : (
         <>
-          <form id="section-today" onSubmit={handleCreate}>
-            <label htmlFor="m1-draft">Catatan sintetis (tersimpan di Supabase lokal)</label>
-            <textarea id="m1-draft" rows={4} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Tulis contoh catatan fiktif…" />
-            <button className="primary" type="submit" disabled={busy || !draft.trim()}>Simpan catatan</button>
-          </form>
+          <section id="section-today" className="composer-card" aria-labelledby="today-heading">
+            <p className="eyebrow">Today</p>
+            <h2 id="today-heading" className="inline-icon-heading">
+              <SignatureIcon name="today" active={activeNav === "today"} className="action-icon" />
+              <span>Ruang Menulis Hari Ini</span>
+            </h2>
+            <p className="hint">Catatanmu pribadi. Tidak ada kewajiban menulis setiap hari.</p>
+            <form onSubmit={handleCreate}>
+              <label htmlFor="m1-draft">Catatan sintetis (tersimpan di Supabase lokal)</label>
+              <textarea id="m1-draft" rows={4} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Tulis contoh catatan fiktif…" />
+              <button className="primary" type="submit" disabled={busy || !draft.trim()}>Simpan catatan</button>
+            </form>
 
-          <VoiceRecorder
-            onInsertTranscript={(text) => {
-              setDraft((cur) => (cur ? `${cur}\n${text}` : text));
-              setDraftSourceType("voice_transcript");
-            }}
-          />
+            <VoiceRecorder
+              onInsertTranscript={(text) => {
+                setDraft((cur) => (cur ? `${cur}\n${text}` : text));
+                setDraftSourceType("voice_transcript");
+              }}
+            />
+          </section>
 
-          <form id="section-journal" className="search" onSubmit={handleSearch}>
-            <label htmlFor="m2-search">Cari catatan</label>
-            <input id="m2-search" type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
-            <button className="secondary" type="submit" disabled={busy}>Cari</button>{" "}
-            {searchResults !== null && (
-              <button className="secondary" type="button" onClick={() => { setSearchQuery(""); setSearchResults(null); }}>
-                Reset pencarian
-              </button>
-            )}
-          </form>
+          <section id="section-journal" aria-labelledby="journal-heading">
+            <p className="eyebrow">My Journal</p>
+            <h2 id="journal-heading" className="inline-icon-heading">
+              <SignatureIcon name="journal" active={activeNav === "journal"} className="action-icon" />
+              <span>Arsip Catatan Pribadi</span>
+            </h2>
 
-          {searchResults !== null ? (
-            <div aria-live="polite">
-              {searchResults.length === 0 ? (
-                <p>Tidak ada catatan yang cocok.</p>
-              ) : (
-                <ul className="entry-list">
-                  {searchResults.map((group) => (
-                    <li key={group.entry.id} className="entry">
-                      {group.matches.map((m) => (
-                        <div key={m.partId}>
-                          <strong>{m.label}</strong>
-                          <p>{m.snippet}</p>
-                        </div>
-                      ))}
-                      <button type="button" onClick={() => openDetail(group.entry.id)}>Buka</button>
-                    </li>
-                  ))}
-                </ul>
+            <form className="search" onSubmit={handleSearch}>
+              <label htmlFor="m2-search">Cari catatan</label>
+              <input id="m2-search" type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+              <button className="secondary" type="submit" disabled={busy}>Cari</button>{" "}
+              {searchResults !== null && (
+                <button className="secondary" type="button" onClick={() => { setSearchQuery(""); setSearchResults(null); }}>
+                  Reset pencarian
+                </button>
               )}
-            </div>
-          ) : entries.length === 0 ? (
-            <div className="empty-state">
-              <BrandMark size={40} />
-              <p className="description">Belum ada catatan sintetis. Mulai tulis catatan pertama Anda di atas.</p>
-            </div>
-          ) : (
-            <ul className="entry-list">
-              {entries.map((entry) => (
-                <li key={entry.id} className="entry">
-                  {editing?.kind === "entry" && editing.id === entry.id ? (
-                    <form onSubmit={handleEdit}>
-                      <label htmlFor="m2-edit-list-textarea">Edit catatan</label>
-                      <textarea id="m2-edit-list-textarea" rows={3} value={editing.text} onChange={(e) => setEditing({ ...editing, text: e.target.value })} />
-                      <button className="primary" type="submit" disabled={busy || !editing.text.trim()}>Simpan perubahan</button>{" "}
-                      <button className="secondary" type="button" onClick={() => setEditing(null)}>Batal</button>
-                    </form>
-                  ) : (
-                    <>
-                      <p className="entry-original">{entry.content}</p>
-                      <p className="hint">Versi {entry.version}</p>
-                      <button type="button" onClick={() => openDetail(entry.id)}>Buka</button>{" "}
-                      <button type="button" onClick={() => setEditing({ kind: "entry", id: entry.id, version: entry.version, text: entry.content })}>Edit</button>{" "}
-                      <button type="button" onClick={() => handleSoftDeleteEntry(entry)}>Hapus</button>
-                    </>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
+            </form>
 
-          <section id="section-tree" className="entry" aria-labelledby="goodness-tree-title">
+            {searchResults !== null ? (
+              <div aria-live="polite">
+                {searchResults.length === 0 ? (
+                  <p>Tidak ada catatan yang cocok.</p>
+                ) : (
+                  <ul className="entry-list">
+                    {searchResults.map((group) => (
+                      <li key={group.entry.id} className="entry">
+                        {group.matches.map((m) => (
+                          <div key={m.partId}>
+                            <strong className="ui-label">{m.label}</strong>
+                            <p>{m.snippet}</p>
+                          </div>
+                        ))}
+                        <button type="button" onClick={() => openDetail(group.entry.id)}>Buka</button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : entries.length === 0 ? (
+              <div className="empty-state">
+                <BrandMark size={40} />
+                <p className="description">Belum ada catatan sintetis. Mulai tulis catatan pertama Anda di atas.</p>
+              </div>
+            ) : (
+              <ul className="entry-list">
+                {entries.map((entry) => (
+                  <li key={entry.id} className="entry">
+                    {editing?.kind === "entry" && editing.id === entry.id ? (
+                      <form onSubmit={handleEdit}>
+                        <label htmlFor="m2-edit-list-textarea">Edit catatan</label>
+                        <textarea id="m2-edit-list-textarea" rows={3} value={editing.text} onChange={(e) => setEditing({ ...editing, text: e.target.value })} />
+                        <button className="primary" type="submit" disabled={busy || !editing.text.trim()}>Simpan perubahan</button>{" "}
+                        <button className="secondary" type="button" onClick={() => setEditing(null)}>Batal</button>
+                      </form>
+                    ) : (
+                      <>
+                        <p className="entry-original">{entry.content}</p>
+                        <p className="hint ui-label">Versi {entry.version}</p>
+                        <button type="button" onClick={() => openDetail(entry.id)}>Buka</button>{" "}
+                        <button type="button" onClick={() => setEditing({ kind: "entry", id: entry.id, version: entry.version, text: entry.content })}>Edit</button>{" "}
+                        <button type="button" onClick={() => handleSoftDeleteEntry(entry)}>Hapus</button>
+                      </>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section id="section-tree" className="tree-surface" aria-labelledby="goodness-tree-title">
+            <p className="eyebrow">Goodness Tree</p>
             <h2 id="goodness-tree-title" className="inline-icon-heading">
               <SignatureIcon name="tree" active={entries.length > 0} className="action-icon" />
               <span>Goodness Tree (Pratinjau Simbolis)</span>
@@ -635,11 +646,27 @@ export function JournalClient({
             <p className="hint">
               Pertumbuhan tanpa tekanan: setiap catatan yang Anda simpan menumbuhkan ketenangan tanpa skor, tanpa peringkat, dan tidak pernah layu.
             </p>
+            <GoodnessTree moments={entries} onSelectMoment={(id) => openDetail(id)} />
           </section>
 
-          <section id="section-me" className="entry" aria-labelledby="m5-rights-title">
-            <h2 id="m5-rights-title">Hak Data (Ekspor &amp; Penghapusan Akun M5 Lokal)</h2>
+          <section id="section-me" className="me-stack" aria-labelledby="m5-rights-title">
             <div>
+              <p className="eyebrow">Me</p>
+              <h2 id="m5-rights-title" className="inline-icon-heading">
+                <SignatureIcon name="me" active={activeNav === "me"} className="action-icon" />
+                <span>Hak Data (Ekspor &amp; Penghapusan Akun M5 Lokal)</span>
+              </h2>
+            </div>
+
+            <div className="me-card">
+              <label>
+                <input type="checkbox" checked={aiEnabled} disabled={busy} onChange={(e) => handleToggleAi(e.target.checked)} />{" "}
+                Izinkan simulasi AI sintetis (M4 lokal — bukan AI produksi)
+              </label>
+              <p className="hint">Catatan selalu privat secara default. Refleksi AI hanya berjalan jika izin aktif dan diminta secara eksplisit.</p>
+            </div>
+
+            <div className="me-card">
               <label>
                 <input
                   type="checkbox"
@@ -649,57 +676,61 @@ export function JournalClient({
                 />{" "}
                 Sertakan tanggapan AI (dipisahkan)
               </label>{" "}
-              <button type="button" disabled={busy} onClick={handleExport}>
+              <button type="button" className="secondary" disabled={busy} onClick={handleExport}>
                 Unduh Ekspor JSON
               </button>
               <p className="hint">File hasil unduhan bersifat sensitif dan menjadi tanggung jawab perangkat Anda.</p>
             </div>
 
-            <details>
-              <summary>Pengaturan Profil (Lokal)</summary>
-              <form onSubmit={handleSaveProfile}>
-                <label htmlFor="m6-display-name">Nama tampilan (opsional)</label>
-                <input id="m6-display-name" type="text" maxLength={80} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-                <label htmlFor="m6-timezone">Zona waktu (IANA)</label>
-                <input id="m6-timezone" type="text" value={timezone} onChange={(e) => setTimezone(e.target.value)} />
-                <label htmlFor="m6-locale">Bahasa / Locale</label>
-                <input id="m6-locale" type="text" value={locale} onChange={(e) => setLocale(e.target.value)} />
-                <button className="secondary" type="submit" disabled={busy}>Simpan profil</button>
-              </form>
-            </details>
+            <div className="me-card">
+              <details>
+                <summary>Pengaturan Profil (Lokal)</summary>
+                <form onSubmit={handleSaveProfile}>
+                  <label htmlFor="m6-display-name">Nama tampilan (opsional)</label>
+                  <input id="m6-display-name" type="text" maxLength={80} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+                  <label htmlFor="m6-timezone">Zona waktu (IANA)</label>
+                  <input id="m6-timezone" type="text" value={timezone} onChange={(e) => setTimezone(e.target.value)} />
+                  <label htmlFor="m6-locale">Bahasa / Locale</label>
+                  <input id="m6-locale" type="text" value={locale} onChange={(e) => setLocale(e.target.value)} />
+                  <button className="secondary" type="submit" disabled={busy}>Simpan profil</button>
+                </form>
+              </details>
+            </div>
 
-            <details>
-              <summary>Hapus akun dan data</summary>
-              <p className="hint">
-                Menghapus permanen seluruh catatan aktif maupun yang di-soft-delete, lanjutan, dan tanggapan AI lokal.
-                Snapshot backup tetap ada hingga TTL backup berakhir (direkonsiliasi saat restore); provider eksternal tidak aktif pada tahap ini.
-              </p>
-              <form onSubmit={handleDeleteAccount}>
-                <label htmlFor="m5-delete-password">Masukkan ulang kata sandi</label>
-                <input
-                  id="m5-delete-password"
-                  type="password"
-                  value={deletePassword}
-                  onChange={(e) => setDeletePassword(e.target.value)}
-                  required
-                />
-                <label htmlFor="m5-delete-confirm">Ketik persis: Hapus akun dan data</label>
-                <input
-                  id="m5-delete-confirm"
-                  type="text"
-                  value={deleteConfirm}
-                  onChange={(e) => setDeleteConfirm(e.target.value)}
-                  required
-                />
-                <button
-                  className="secondary"
-                  type="submit"
-                  disabled={busy || !deletePassword || deleteConfirm.trim() !== "Hapus akun dan data"}
-                >
-                  Hapus akun dan data
-                </button>
-              </form>
-            </details>
+            <div className="me-card">
+              <details>
+                <summary>Hapus akun dan data</summary>
+                <p className="hint">
+                  Menghapus permanen seluruh catatan aktif maupun yang di-soft-delete, lanjutan, dan tanggapan AI lokal.
+                  Snapshot backup tetap ada hingga TTL backup berakhir (direkonsiliasi saat restore); provider eksternal tidak aktif pada tahap ini.
+                </p>
+                <form onSubmit={handleDeleteAccount}>
+                  <label htmlFor="m5-delete-password">Masukkan ulang kata sandi</label>
+                  <input
+                    id="m5-delete-password"
+                    type="password"
+                    value={deletePassword}
+                    onChange={(e) => setDeletePassword(e.target.value)}
+                    required
+                  />
+                  <label htmlFor="m5-delete-confirm">Ketik persis: Hapus akun dan data</label>
+                  <input
+                    id="m5-delete-confirm"
+                    type="text"
+                    value={deleteConfirm}
+                    onChange={(e) => setDeleteConfirm(e.target.value)}
+                    required
+                  />
+                  <button
+                    className="secondary"
+                    type="submit"
+                    disabled={busy || !deletePassword || deleteConfirm.trim() !== "Hapus akun dan data"}
+                  >
+                    Hapus akun dan data
+                  </button>
+                </form>
+              </details>
+            </div>
           </section>
         </>
       )}

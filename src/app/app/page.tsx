@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { BrandHeaderLogo } from "@/components/brand-assets";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { ensureProfileAndSettings, requireVerifiedUser } from "@/lib/supabase/server";
 import { JournalClient } from "./journal-client";
 
@@ -54,7 +55,10 @@ export default function ProtectedAppPage() {
     <main className="shell">
       <header className="header">
         <BrandHeaderLogo />
-        <span className="badge">M1 Local Auth</span>
+        <div className="header-actions">
+          <ThemeToggle />
+          <span className="badge">M1 Local Auth</span>
+        </div>
       </header>
       <div className="prototype-notice" role="note">
         Hanya untuk pengujian M1 lokal dengan data sintetis. AI &amp; STT tetap nonaktif; jangan masukkan data pribadi.

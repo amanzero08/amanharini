@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { BrandHeaderLogo, BrandMark, SignatureIcon } from "@/components/brand-assets";
+import { GoodnessTree } from "@/components/goodness-tree";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { SyntheticCompanion, SyntheticVoice } from "./synthetic-features";
 
 type View = "today" | "journal" | "detail" | "me";
@@ -125,7 +127,10 @@ export default function Home() {
     <main className="shell">
       <header className="header">
         <BrandHeaderLogo />
-        <span className="badge">Prototipe sintetis</span>
+        <div className="header-actions">
+          <ThemeToggle />
+          <span className="badge">Prototipe sintetis</span>
+        </div>
       </header>
       <div className="prototype-notice" role="note">
         Hanya untuk contoh sintetis. Jangan masukkan data pribadi. Semua isi hilang saat halaman dimuat ulang atau ditutup; tidak ada akun atau penyimpanan.
@@ -144,20 +149,22 @@ export default function Home() {
           <p className="eyebrow">Ruang untuk sejenak</p>
           <h1 id="today-title">Ada sesuatu yang ingin kamu simulasikan?</h1>
           <p className="description">Coba alur menulis dengan teks fiktif. Tidak perlu menulis setiap hari.</p>
-          <form onSubmit={addEntry}>
-            <label htmlFor="draft">Contoh catatan</label>
-            <textarea id="draft" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Tulis contoh fiktif di sini…" aria-describedby="draft-hint" rows={7} />
-            <p id="draft-hint" className="hint">Hanya sementara di halaman ini. Isi contoh diperlukan untuk melanjutkan.</p>
-            <button className="primary" type="submit" disabled={!draft.trim()}>Tambahkan contoh ke Jurnal</button>{" "}
-            <button className="secondary" type="button" disabled={!draft} onClick={() => {
-              if (!window.confirm("Buang draf contoh catatan ini dari halaman?")) return;
-              setDraft("");
-              setMessage("Draf contoh catatan dibuang dari halaman.");
-            }}>Buang draf contoh</button>
-          </form>
+          <div className="composer-card">
+            <form onSubmit={addEntry}>
+              <label htmlFor="draft">Contoh catatan</label>
+              <textarea id="draft" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Tulis contoh fiktif di sini…" aria-describedby="draft-hint" rows={7} />
+              <p id="draft-hint" className="hint">Hanya sementara di halaman ini. Isi contoh diperlukan untuk melanjutkan.</p>
+              <button className="primary" type="submit" disabled={!draft.trim()}>Tambahkan contoh ke Jurnal</button>{" "}
+              <button className="secondary" type="button" disabled={!draft} onClick={() => {
+                if (!window.confirm("Buang draf contoh catatan ini dari halaman?")) return;
+                setDraft("");
+                setMessage("Draf contoh catatan dibuang dari halaman.");
+              }}>Buang draf contoh</button>
+            </form>
+          </div>
         </section>
       )}
-      <div hidden={view !== "today"}>
+      <div className="composer-card" hidden={view !== "today"}>
         <SyntheticVoice onInsert={(text) => setDraft((current) => current ? `${current}\n${text}` : text)} />
       </div>
       {view === "journal" && (
@@ -231,6 +238,22 @@ export default function Home() {
           <p className="eyebrow">Tentang prototipe</p>
           <h1 id="me-title">Saya</h1>
           <p className="description">Akun, privasi, ekspor, dan penghapusan akun belum tersedia. Tidak ada data yang dikirim ke AI atau layanan lain oleh prototipe ini.</p>
+          <div className="tree-surface">
+            <p className="eyebrow">Pratinjau Simbolis</p>
+            <h2 className="inline-icon-heading">
+              <SignatureIcon name="tree" active={activeEntries.length > 0} className="action-icon" />
+              <span>Goodness Tree (Sementara)</span>
+            </h2>
+            <GoodnessTree
+              moments={activeEntries.map((entry) => ({ id: entry.id, content: entry.text, created_at: entry.createdAt }))}
+              onSelectMoment={(id) => {
+                setSelectedId(id);
+                setFocusPart(null);
+                setMessage("");
+                setView("detail");
+              }}
+            />
+          </div>
         </section>
       )}
       <footer>Pelan-pelan, satu langkah pada satu waktu.</footer>

@@ -39,7 +39,7 @@ export function SyntheticCompanion({ source }: { source: string }) {
   const [allowed, setAllowed] = useState(false);
   const [responseSource, setResponseSource] = useState<string | null>(null);
 
-  return <section aria-labelledby="synthetic-companion-title">
+  return <section className="ai-panel" aria-labelledby="synthetic-companion-title">
     <h2 id="synthetic-companion-title" className="inline-icon-heading">
       <SignatureIcon name="reflect" active={responseSource !== null} className="action-icon" />
       <span>Simulasi tanggapan</span>

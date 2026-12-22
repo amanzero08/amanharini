@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-:root {
+:root,
+:root[data-theme="light"] {
   color-scheme: light dark;
   /* Light Mode — Parchment Cream (AMANHARINI Design System v1.0) */
   --bg-canvas: #F4F0E8;
@@ -18,8 +19,26 @@
   --notice-border: #D9C48C;
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  /* Dark Mode — Night Pine (AMANHARINI Design System v1.0) */
+  --bg-canvas: #152822;
+  --bg-surface: #1E3A32;
+  --bg-elevated: #1A312A;
+  --text-primary: #F4F0E8;
+  --text-muted: #A7B8AF;
+  --accent-primary: #D4A84F;
+  --accent-growth: #7A9E8A;
+  --accent-light: #E2BD6B;
+  --text-on-accent: #152822;
+  --border-subtle: #2D4D42;
+  --border-input: #527266;
+  --notice-bg: #1A312A;
+  --notice-border: #6D5D34;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     /* Dark Mode — Night Pine (AMANHARINI Design System v1.0) */
     --bg-canvas: #152822;
     --bg-surface: #1E3A32;
@@ -87,13 +106,57 @@ body {
   display: none;
 }
 
+:root[data-theme="dark"] .brand-logo-light {
+  display: none;
+}
+
+:root[data-theme="dark"] .brand-logo-dark {
+  display: block;
+}
+
 @media (prefers-color-scheme: dark) {
-  .brand-logo-light {
+  :root:not([data-theme="light"]) .brand-logo-light {
     display: none;
   }
-  .brand-logo-dark {
+  :root:not([data-theme="light"]) .brand-logo-dark {
     display: block;
   }
+}
+
+.header-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 99px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-ui), "Plus Jakarta Sans", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent-growth);
+}
+
+.theme-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent-light);
+  flex-shrink: 0;
 }
 
 .badge {
@@ -400,6 +463,133 @@ input:not([type="checkbox"]) {
 .entry button {
   font-size: 0.85rem;
   margin-top: 0.5rem;
+}
+
+/* Design System v1.0 Surfaces & Separation */
+.composer-card,
+.auth-card,
+.me-card {
+  padding: 1.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  background: var(--bg-surface);
+  margin-top: 1.25rem;
+}
+
+.auth-card {
+  background: var(--bg-elevated);
+  max-width: 520px;
+}
+
+.composer-card form label:first-child,
+.auth-card form label:first-child,
+.me-card form label:first-child {
+  margin-top: 0;
+}
+
+.ai-panel {
+  margin-top: 1.75rem;
+  padding: 1.25rem 1.35rem;
+  border: 1px dashed var(--border-subtle);
+  border-radius: 1rem;
+  background: var(--bg-surface);
+}
+
+.ai-panel button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--accent-growth);
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-ui), "Plus Jakarta Sans", sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 0.5rem;
+}
+
+.ai-panel button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.me-stack {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.tree-surface {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  background: var(--bg-surface);
+}
+
+.tree-canvas {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.tree-svg-wrap {
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+  padding: 1rem;
+  border-radius: 0.85rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.tree-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tree-node-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.tree-node-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 99px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-ui), "Plus Jakarta Sans", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+}
+
+.tree-node-btn:hover {
+  border-color: var(--accent-light);
+}
+
+.tree-node-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-light);
+  flex-shrink: 0;
 }
 
 footer {
