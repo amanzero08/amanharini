@@ -60,7 +60,8 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 | **SR-01** (`Blueprint §7.7`) | Yes (`DS-06`) | Yes (`Blueprint v1.3 §7.7, §20.1`) | Yes (*Self-Reviewed*) | **Closed (Self-Reviewed)** | `Data T06-01–T06-11` lulus di `tests/m2-journal.spec.ts` |
 | **SR-04, SR-08** | Yes (`AI-D01/D02`) | Yes (`UX v1.3 §20`, `PRD v1.3 §15.4`) | Pending (`UX` Indep.) | **Open (Docs Aligned)** | Penutupan formal menunggu pemilik `UX` independen |
 | **SR-02** (`UX S-14`) | Yes (`DS-05`) | Yes (`M5 Spec §1.2`) | Pending (`Privacy/Legal`, `Ops`) | **Open (Local Baseline Settled)** | Review independen wajib sebelum `G1`/`G3` |
-| **SR-03, SR-05, SR-06** | No | No | No | **Open** | Masih terbuka untuk revisi lintas dokumen sebelum `G1–G4` |
+| **SR-03** | No | No | No | **Open** | Revisi `PRD §7.1` menunggu `Privacy/Legal` + `Product` (`DS-07`) |
+| **SR-05, SR-06** | Yes (Verified) | Yes (`Blueprint v1.3 §7.4`, `AI Spec v1.2`, `Data Spec v1.3`) | Yes (*Self-Reviewed*) | **Closed (Self-Reviewed)** | `Blueprint §7.4` sudah melabeli `(future, bukan P0)`; header `AI Spec` & `Data Spec` sudah `v1.3`/`v1.2` |
 
 ---
 

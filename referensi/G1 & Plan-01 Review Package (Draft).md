@@ -57,8 +57,8 @@
 | **SR-02** | `UX S-14`, `PRD FR-13`, `M5 Spec §1.2` | Sign-off format ekspor `amanharini.export.v1` dan mekanisme pengunduhan terautentikasi | `Privacy/Legal` + `Operations` | Open |
 | **SR-03** | `PRD §7.1` (baris 197) | Revisi klaim "semua usia" agar tunduk pada batasan usia hukum `DS-07` | `Privacy/Legal` + `Product` | Open |
 | **SR-04** | `UX v1.3 §20`, `AI Spec §3.1` | Cross-doc sign-off oleh pemilik `UX` independen | `UX` | Open |
-| **SR-05** | `Blueprint §7.4` | Labeli `insights/periodic reflections` secara eksplisit sebagai `P1/Future` | `Product` + `Engineering` | Open |
-| **SR-06** | `AI Spec v1.2`, `Data Spec v1.3` | Perbarui referensi header versi (`v1.1` → `v1.3`/`v1.2`) | `Product` + `Engineering` | Open |
+| **SR-05** | `Blueprint §7.4` | Labeli `insights/periodic reflections` secara eksplisit sebagai `P1/Future` | `Product` + `Engineering` | **Closed (Self-Reviewed — terverifikasi `(future, bukan P0)`)** |
+| **SR-06** | `AI Spec v1.2`, `Data Spec v1.3` | Perbarui referensi header versi (`v1.1` → `v1.3`/`v1.2`) | `Product` + `Engineering` | **Closed (Self-Reviewed — header sudah `v1.3`/`v1.2`)** |
 | **SR-08** | `PRD v1.3 §15.4`, `AI Spec §3.1` | Cross-doc sign-off oleh pemilik `UX` independen | `UX` | Open |
 
 ---
