@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BrandHeaderLogo, BrandMark, SignatureIcon } from "@/components/brand-assets";
 import { GoodnessTree } from "@/components/goodness-tree";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { formatTimestamp, PROTOTYPE_NAV_TABS, UI_CONFIG } from "@/config/ui";
 import { SyntheticCompanion, SyntheticVoice } from "./synthetic-features";
 
 type View = "today" | "journal" | "detail" | "me";
@@ -11,8 +12,7 @@ type Part = { id: string; text: string; createdAt: string; updatedAt?: string; d
 type Entry = Part & { continuations: Part[] };
 
 function partTimes(part: Part) {
-  const format = (value: string) => new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
-  return <p className="hint">Dibuat: <time dateTime={part.createdAt}>{format(part.createdAt)}</time>{part.updatedAt && <> · Diperbarui: <time dateTime={part.updatedAt}>{format(part.updatedAt)}</time></>}</p>;
+  return <p className="hint">Dibuat: <time dateTime={part.createdAt}>{formatTimestamp(part.createdAt)}</time>{part.updatedAt && <> · Diperbarui: <time dateTime={part.updatedAt}>{formatTimestamp(part.updatedAt)}</time></>}</p>;
 }
 
 function searchSnippet(text: string, query: string) {
@@ -30,8 +30,8 @@ function searchSnippet(text: string, query: string) {
     if (offset < match + query.length && match + query.length <= next) { end = index + 1; break; }
     offset = next;
   }
-  const from = Math.max(0, start - 60);
-  const to = Math.min(characters.length, end + 60);
+  const from = Math.max(0, start - UI_CONFIG.searchSnippetRadius);
+  const to = Math.min(characters.length, end + UI_CONFIG.searchSnippetRadius);
   return `${from > 0 ? "…" : ""}${characters.slice(from, to).join("")}${to < characters.length ? "…" : ""}`;
 }
 
@@ -136,7 +136,7 @@ export default function Home() {
         Hanya untuk contoh sintetis. Jangan masukkan data pribadi. Semua isi hilang saat halaman dimuat ulang atau ditutup; tidak ada akun atau penyimpanan.
       </div>
       <nav className="navigation" aria-label="Navigasi prototipe">
-        {([ ["today", "Hari Ini", "today"], ["journal", "Jurnal", "journal"], ["me", "Saya", "me"] ] as const).map(([key, label, icon]) => (
+        {PROTOTYPE_NAV_TABS.map(({ key, label, icon }) => (
           <button key={key} type="button" aria-current={view === key ? "page" : undefined} onClick={() => { if (view === "detail" && !leaveEdit()) return; setView(key); setMessage(""); }}>
             <SignatureIcon name={icon} active={view === key} className="nav-icon" />
             <span>{label}</span>

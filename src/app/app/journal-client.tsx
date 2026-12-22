@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { BrandMark, SignatureIcon } from "@/components/brand-assets";
 import { GoodnessTree } from "@/components/goodness-tree";
+import { APP_NAV_SPACES, formatTimestamp, UI_CONFIG } from "@/config/ui";
 import type { GroupedSearchResult } from "@/lib/journal/search";
 import { VoiceRecorder } from "./voice-recorder";
 
@@ -55,8 +56,8 @@ export function JournalClient({
   const [entries, setEntries] = useState<EntryRecord[]>(initialEntries);
   const [aiEnabled, setAiEnabled] = useState(initialAiEnabled);
   const [displayName, setDisplayName] = useState(initialProfile.display_name ?? "");
-  const [timezone, setTimezone] = useState(initialProfile.timezone ?? "Asia/Jakarta");
-  const [locale, setLocale] = useState(initialProfile.locale ?? "id-ID");
+  const [timezone, setTimezone] = useState(initialProfile.timezone ?? UI_CONFIG.defaultTimezone);
+  const [locale, setLocale] = useState(initialProfile.locale ?? UI_CONFIG.defaultLocale);
   const [reflections, setReflections] = useState<ReflectionRecord[]>([]);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiFailedKey, setAiFailedKey] = useState<string | null>(null);
@@ -123,6 +124,7 @@ export function JournalClient({
       setDraft("");
       setDraftSourceType("text");
       setSearchResults(null);
+      setActiveNav("journal");
       setMessage("Catatan sintetis tersimpan di database lokal.");
     } finally {
       setBusy(false);
@@ -354,7 +356,7 @@ export function JournalClient({
 
   async function handleDeleteAccount(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || deleteConfirm.trim() !== "Hapus akun dan data" || !deletePassword) return;
+    if (busy || deleteConfirm.trim() !== UI_CONFIG.deleteConfirmPhrase || !deletePassword) return;
     setBusy(true);
     setMessage("");
     try {
@@ -426,23 +428,21 @@ export function JournalClient({
   return (
     <>
       <nav className="navigation" aria-label="Navigasi ruang">
-        {(
-          [
-            ["today", "Today", "section-today"],
-            ["journal", "My Journal", "section-journal"],
-            ["tree", "Goodness Tree", "section-tree"],
-            ["me", "Me", "section-me"],
-          ] as const
-        ).map(([key, label, targetId]) => (
-          <a
+        {APP_NAV_SPACES.map(({ key, label }) => (
+          <button
             key={key}
-            href={`#${targetId}`}
-            aria-current={activeNav === key ? "page" : undefined}
-            onClick={() => setActiveNav(key)}
+            type="button"
+            aria-current={activeNav === key && !selectedEntry ? "page" : undefined}
+            onClick={() => {
+              setSelectedId(null);
+              setEditing(null);
+              setActiveNav(key);
+              setMessage("");
+            }}
           >
-            <SignatureIcon name={key} active={activeNav === key} className="nav-icon" />
+            <SignatureIcon name={key} active={activeNav === key && !selectedEntry} className="nav-icon" />
             <span>{label}</span>
-          </a>
+          </button>
         ))}
       </nav>
 
@@ -534,7 +534,10 @@ export function JournalClient({
               <div key={r.id} className="ai-reflection">
                 <strong className="ui-label">Simulasi AI M4 ({r.response_type === "safety_fallback" ? "Fallback Safety" : "Sintetis"})</strong>
                 {r.is_stale && <p className="hint">Dibuat sebelum perubahan terakhir</p>}
-                <p>{r.content}</p>
+                <div className="ai-reflection-row">
+                  <p>{r.content}</p>
+                  <span className="ai-sun-dot" aria-hidden="true" />
+                </div>
               </div>
             ))}
           </section>
@@ -547,28 +550,31 @@ export function JournalClient({
         </section>
       ) : (
         <>
-          <section id="section-today" className="composer-card" aria-labelledby="today-heading">
-            <p className="eyebrow">Today</p>
-            <h2 id="today-heading" className="inline-icon-heading">
-              <SignatureIcon name="today" active={activeNav === "today"} className="action-icon" />
-              <span>Ruang Menulis Hari Ini</span>
-            </h2>
-            <p className="hint">Catatanmu pribadi. Tidak ada kewajiban menulis setiap hari.</p>
-            <form onSubmit={handleCreate}>
-              <label htmlFor="m1-draft">Catatan sintetis (tersimpan di Supabase lokal)</label>
-              <textarea id="m1-draft" rows={4} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Tulis contoh catatan fiktif…" />
-              <button className="primary" type="submit" disabled={busy || !draft.trim()}>Simpan catatan</button>
-            </form>
+          {activeNav === "today" && (
+            <section id="section-today" className="composer-card" aria-labelledby="today-heading">
+              <p className="eyebrow">Today</p>
+              <h2 id="today-heading" className="inline-icon-heading">
+                <SignatureIcon name="today" active className="action-icon" />
+                <span>Ruang Menulis Hari Ini</span>
+              </h2>
+              <p className="hint">Catatanmu pribadi. Tidak ada kewajiban menulis setiap hari.</p>
+              <form onSubmit={handleCreate}>
+                <label htmlFor="m1-draft">Catatan sintetis (tersimpan di Supabase lokal)</label>
+                <textarea id="m1-draft" rows={4} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Tulis contoh catatan fiktif…" />
+                <button className="primary" type="submit" disabled={busy || !draft.trim()}>Simpan catatan</button>
+              </form>
 
-            <VoiceRecorder
-              onInsertTranscript={(text) => {
-                setDraft((cur) => (cur ? `${cur}\n${text}` : text));
-                setDraftSourceType("voice_transcript");
-              }}
-            />
-          </section>
+              <VoiceRecorder
+                onInsertTranscript={(text) => {
+                  setDraft((cur) => (cur ? `${cur}\n${text}` : text));
+                  setDraftSourceType("voice_transcript");
+                }}
+              />
+            </section>
+          )}
 
-          <section id="section-journal" aria-labelledby="journal-heading">
+          {activeNav === "journal" && (
+            <section id="section-journal" aria-labelledby="journal-heading">
             <p className="eyebrow">My Journal</p>
             <h2 id="journal-heading" className="inline-icon-heading">
               <SignatureIcon name="journal" active={activeNav === "journal"} className="action-icon" />
@@ -625,7 +631,9 @@ export function JournalClient({
                     ) : (
                       <>
                         <p className="entry-original">{entry.content}</p>
-                        <p className="hint ui-label">Versi {entry.version}</p>
+                        <p className="hint ui-label">
+                          Versi {entry.version} · {formatTimestamp(entry.created_at, locale, timezone)}
+                        </p>
                         <button type="button" onClick={() => openDetail(entry.id)}>Buka</button>{" "}
                         <button type="button" onClick={() => setEditing({ kind: "entry", id: entry.id, version: entry.version, text: entry.content })}>Edit</button>{" "}
                         <button type="button" onClick={() => handleSoftDeleteEntry(entry)}>Hapus</button>
@@ -635,21 +643,25 @@ export function JournalClient({
                 ))}
               </ul>
             )}
-          </section>
+            </section>
+          )}
 
-          <section id="section-tree" className="tree-surface" aria-labelledby="goodness-tree-title">
-            <p className="eyebrow">Goodness Tree</p>
-            <h2 id="goodness-tree-title" className="inline-icon-heading">
-              <SignatureIcon name="tree" active={entries.length > 0} className="action-icon" />
-              <span>Goodness Tree (Pratinjau Simbolis)</span>
-            </h2>
-            <p className="hint">
-              Pertumbuhan tanpa tekanan: setiap catatan yang Anda simpan menumbuhkan ketenangan tanpa skor, tanpa peringkat, dan tidak pernah layu.
-            </p>
-            <GoodnessTree moments={entries} onSelectMoment={(id) => openDetail(id)} />
-          </section>
+          {activeNav === "tree" && (
+            <section id="section-tree" className="tree-surface" aria-labelledby="goodness-tree-title">
+              <p className="eyebrow">Goodness Tree</p>
+              <h2 id="goodness-tree-title" className="inline-icon-heading">
+                <SignatureIcon name="tree" active={entries.length > 0} className="action-icon" />
+                <span>Goodness Tree (Pratinjau Simbolis)</span>
+              </h2>
+              <p className="hint">
+                Pertumbuhan tanpa tekanan: setiap catatan yang Anda simpan menumbuhkan ketenangan tanpa skor, tanpa peringkat, dan tidak pernah layu.
+              </p>
+              <GoodnessTree moments={entries} onSelectMoment={(id) => openDetail(id)} />
+            </section>
+          )}
 
-          <section id="section-me" className="me-stack" aria-labelledby="m5-rights-title">
+          {activeNav === "me" && (
+            <section id="section-me" className="me-stack" aria-labelledby="m5-rights-title">
             <div>
               <p className="eyebrow">Me</p>
               <h2 id="m5-rights-title" className="inline-icon-heading">
@@ -724,14 +736,15 @@ export function JournalClient({
                   <button
                     className="secondary"
                     type="submit"
-                    disabled={busy || !deletePassword || deleteConfirm.trim() !== "Hapus akun dan data"}
+                    disabled={busy || !deletePassword || deleteConfirm.trim() !== UI_CONFIG.deleteConfirmPhrase}
                   >
-                    Hapus akun dan data
+                    {UI_CONFIG.deleteConfirmPhrase}
                   </button>
                 </form>
               </details>
             </div>
-          </section>
+            </section>
+          )}
         </>
       )}
     </>

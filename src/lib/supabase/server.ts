@@ -1,13 +1,15 @@
 import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { getSupabaseEnv } from "./env";
+import { getSupabaseEnv, getSupabaseServerFetch } from "./env";
 
 export async function createClient() {
   const cookieStore = await cookies();
   const { url, key } = getSupabaseEnv();
+  const serverFetch = getSupabaseServerFetch();
 
   return createServerClient(url, key, {
+    ...(serverFetch ? { global: { fetch: serverFetch } } : {}),
     cookies: {
       getAll() {
         return cookieStore.getAll();

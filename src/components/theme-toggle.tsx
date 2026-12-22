@@ -1,24 +1,20 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-
-type ThemeMode = "system" | "light" | "dark";
-
-const STORAGE_KEY = "amanharini-theme";
-const THEME_EVENT = "amanharini-theme-change";
+import { THEME_LABELS, UI_CONFIG, type ThemeMode } from "@/config/ui";
 
 function readStoredTheme(): ThemeMode {
   if (typeof window === "undefined") return "system";
-  const saved = window.localStorage.getItem(STORAGE_KEY);
+  const saved = window.localStorage.getItem(UI_CONFIG.themeStorageKey);
   return saved === "light" || saved === "dark" || saved === "system" ? saved : "system";
 }
 
 function subscribeTheme(callback: () => void) {
   window.addEventListener("storage", callback);
-  window.addEventListener(THEME_EVENT, callback);
+  window.addEventListener(UI_CONFIG.themeChangeEvent, callback);
   return () => {
     window.removeEventListener("storage", callback);
-    window.removeEventListener(THEME_EVENT, callback);
+    window.removeEventListener(UI_CONFIG.themeChangeEvent, callback);
   };
 }
 
@@ -40,13 +36,12 @@ export function ThemeToggle() {
 
   function cycleTheme() {
     const next: ThemeMode = mode === "system" ? "light" : mode === "light" ? "dark" : "system";
-    window.localStorage.setItem(STORAGE_KEY, next);
+    window.localStorage.setItem(UI_CONFIG.themeStorageKey, next);
     applyTheme(next);
-    window.dispatchEvent(new Event(THEME_EVENT));
+    window.dispatchEvent(new Event(UI_CONFIG.themeChangeEvent));
   }
 
-  const label =
-    mode === "light" ? "Mode Terang" : mode === "dark" ? "Mode Gelap" : "Tema Sistem";
+  const label = THEME_LABELS[mode];
 
   return (
     <button

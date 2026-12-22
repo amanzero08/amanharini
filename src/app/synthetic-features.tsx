@@ -49,7 +49,10 @@ export function SyntheticCompanion({ source }: { source: string }) {
     <button type="button" disabled={!allowed} onClick={() => setResponseSource(source)}>Minta contoh tanggapan</button>
     {responseSource !== null && <div className="ai-reflection">
       <strong className="ui-label">Contoh tanggapan tetap</strong>
-      <p>Terima kasih telah mencoba contoh ini.</p>
+      <div className="ai-reflection-row">
+        <p>Terima kasih telah mencoba contoh ini.</p>
+        <span className="ai-sun-dot" aria-hidden="true" />
+      </div>
       {responseSource !== source && <p className="hint">Sumber contoh telah berubah sejak tanggapan diminta.</p>}
     </div>}
   </section>;

@@ -175,10 +175,11 @@ test.describe("M3 Voice P0: Data T09-01..T09-09 Lifecycle & Cleanup", () => {
     await page.getByLabel("Catatan sintetis (tersimpan di Supabase lokal)").fill("Catatan untuk unmount test");
     await page.getByRole("button", { name: "Simpan catatan" }).click();
     await expect(page.getByText("Catatan untuk unmount test")).toBeVisible();
+    await page.getByRole("button", { name: "Today" }).click();
     await page.getByRole("button", { name: "Mulai rekam suara" }).click();
     const stopsBeforeDetail = await page.evaluate(() => (window as unknown as { __M3_TRACK_STOP_COUNT__: number }).__M3_TRACK_STOP_COUNT__);
-    await page.getByRole("button", { name: "Buka" }).click();
-    await expect(page.getByRole("heading", { name: "Detail Catatan" })).toBeVisible();
+    await page.getByRole("button", { name: "My Journal" }).click();
+    await expect(page.getByRole("heading", { name: "Arsip Catatan Pribadi" })).toBeVisible();
     const stopsAfterDetail = await page.evaluate(() => (window as unknown as { __M3_TRACK_STOP_COUNT__: number }).__M3_TRACK_STOP_COUNT__);
     expect(stopsAfterDetail).toBeGreaterThan(stopsBeforeDetail);
     expect(beforeUnmountStops).toBeGreaterThanOrEqual(3);

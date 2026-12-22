@@ -227,6 +227,7 @@ test.describe("M2 Journal Core: Continuations, Lifecycle, and Data T06-01..T06-1
 
     // UI search + open grouped result
     await pageA.reload();
+    await pageA.getByRole("button", { name: "My Journal" }).click();
     await pageA.getByLabel("Cari catatan").fill("café");
     await pageA.getByRole("button", { name: "Cari" }).click();
     await expect(pageA.getByRole("button", { name: "Reset pencarian" })).toBeVisible();

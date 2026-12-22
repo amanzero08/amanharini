@@ -80,6 +80,7 @@ test.describe("M5 Data Rights & Operations: Data T07, T08, T10 & Telemetry", () 
     expect(jsonWithAi.entries[0].ai_reflections).toHaveLength(1);
 
     // UI export download
+    await pageA.getByRole("button", { name: "Me" }).click();
     const downloadPromise = pageA.waitForEvent("download");
     await pageA.getByRole("button", { name: "Unduh Ekspor JSON" }).click();
     const download = await downloadPromise;

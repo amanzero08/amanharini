@@ -3,6 +3,10 @@
 :root,
 :root[data-theme="light"] {
   color-scheme: light dark;
+  --radius-pill: 9999px;
+  --radius-surface: 1.5rem;
+  --radius-card: 0.85rem;
+  --transition-fast: 150ms ease;
   /* Light Mode — Parchment Cream (AMANHARINI Design System v1.0) */
   --bg-canvas: #F4F0E8;
   --bg-surface: #ECE7DD;
@@ -69,10 +73,10 @@ body {
 }
 
 .shell {
-  max-width: 1100px;
+  max-width: 780px;
   min-height: 100dvh;
   margin: auto;
-  padding: 2rem clamp(1.25rem, 5vw, 5rem);
+  padding: 1.75rem clamp(1rem, 4vw, 2.5rem) 6rem;
   display: flex;
   flex-direction: column;
 }
@@ -254,30 +258,42 @@ h3 {
 }
 
 .navigation {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 780px);
+  z-index: 30;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1.5rem;
-  border-bottom: 1px solid var(--border-subtle);
+  justify-content: space-around;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.45rem 0.75rem calc(0.45rem + env(safe-area-inset-bottom));
+  background: var(--bg-canvas);
+  border-top: 1px solid var(--border-subtle);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.06);
 }
 
 .navigation button,
 .navigation a {
   display: inline-flex;
+  flex: 1;
+  flex-direction: column;
   align-items: center;
-  gap: 0.45rem;
+  justify-content: center;
+  gap: 0.25rem;
   min-height: 44px;
-  padding: 0.7rem 1rem;
+  padding: 0.4rem 0.5rem;
   border: 0;
-  border-bottom: 3px solid transparent;
+  border-top: 2px solid transparent;
   background: transparent;
   color: var(--text-muted);
   font-family: var(--font-ui), "Plus Jakarta Sans", sans-serif;
-  font-size: 0.9rem;
+  font-size: 0.72rem;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  transition: color 150ms ease, border-color 150ms ease;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .navigation button[aria-current="page"],
@@ -374,14 +390,14 @@ textarea {
   justify-content: center;
   gap: 0.45rem;
   min-height: 44px;
-  padding: 0.65rem 1.1rem;
+  border-radius: var(--radius-pill);
+  padding: 0.6rem 1.25rem;
   border: 1px solid var(--accent-primary);
-  border-radius: 0.6rem;
   font-family: var(--font-ui), "Plus Jakarta Sans", sans-serif;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
-  transition: opacity 150ms ease, background-color 150ms ease;
+  transition: opacity var(--transition-fast), background-color var(--transition-fast);
 }
 
 .primary {
@@ -430,13 +446,19 @@ summary {
 input:not([type="checkbox"]) {
   width: 100%;
   min-height: 44px;
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 1.1rem;
   border: 1px solid var(--border-input);
-  border-radius: 0.75rem;
+  border-radius: 0.85rem;
   background: var(--bg-elevated);
   color: var(--text-primary);
   font-family: var(--font-sans), "Inter", sans-serif;
   font-size: 0.95rem;
+}
+
+input[type="search"] {
+  border-radius: 9999px;
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
 }
 
 .entry-list {
@@ -471,13 +493,13 @@ input:not([type="checkbox"]) {
 .me-card {
   padding: 1.5rem;
   border: 1px solid var(--border-subtle);
-  border-radius: 1rem;
+  border-radius: var(--radius-surface);
   background: var(--bg-surface);
   margin-top: 1.25rem;
 }
 
 .auth-card {
-  background: var(--bg-elevated);
+  background: var(--bg-surface);
   max-width: 520px;
 }
 
@@ -489,9 +511,9 @@ input:not([type="checkbox"]) {
 
 .ai-panel {
   margin-top: 1.75rem;
-  padding: 1.25rem 1.35rem;
-  border: 1px dashed var(--border-subtle);
-  border-radius: 1rem;
+  padding: 1.35rem 1.5rem;
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 1.25rem;
   background: var(--bg-surface);
 }
 
@@ -501,13 +523,13 @@ input:not([type="checkbox"]) {
   justify-content: center;
   gap: 0.45rem;
   min-height: 44px;
-  padding: 0.6rem 1rem;
+  padding: 0.6rem 1.15rem;
   border: 1px solid var(--accent-growth);
-  border-radius: 0.6rem;
+  border-radius: 9999px;
   background: transparent;
   color: var(--text-primary);
   font-family: var(--font-ui), "Plus Jakarta Sans", sans-serif;
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
   margin-top: 0.5rem;
@@ -516,6 +538,22 @@ input:not([type="checkbox"]) {
 .ai-panel button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+.ai-reflection-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ai-sun-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-light);
+  margin-top: 0.55rem;
+  flex-shrink: 0;
 }
 
 .me-stack {
@@ -528,7 +566,7 @@ input:not([type="checkbox"]) {
   margin-top: 1.5rem;
   padding: 1.5rem;
   border: 1px solid var(--border-subtle);
-  border-radius: 1rem;
+  border-radius: var(--radius-surface);
   background: var(--bg-surface);
 }
 
@@ -540,12 +578,23 @@ input:not([type="checkbox"]) {
 
 .tree-svg-wrap {
   width: 100%;
-  max-width: 440px;
+  max-width: 320px;
   margin-inline: auto;
-  padding: 1rem;
-  border-radius: 0.85rem;
-  background: var(--bg-elevated);
+  padding: 0.5rem;
+  border-radius: 1.25rem;
+  background: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
+}
+
+.tree-quote {
+  font-family: var(--font-serif), "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--text-primary);
+  margin: 0.25rem auto 0;
+  max-width: 360px;
 }
 
 .tree-svg {
@@ -600,15 +649,9 @@ footer {
   font-size: 0.85rem;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   .shell {
-    padding: 1.25rem 1rem;
-  }
-  .navigation button,
-  .navigation a {
-    flex: 1;
-    justify-content: center;
-    padding-inline: 0.4rem;
+    padding: 1.25rem 1rem 6rem;
   }
 }
 

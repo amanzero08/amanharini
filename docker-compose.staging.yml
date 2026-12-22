@@ -10,6 +10,7 @@ services:
       - .env.local
     environment:
       NODE_ENV: production
+      SUPABASE_INTERNAL_URL: ${SUPABASE_INTERNAL_URL:-http://host.docker.internal:54321}
     ports:
       - "${STAGING_PORT:-3001}:3000"
     extra_hosts:

@@ -41,7 +41,9 @@ test.describe("M6 Local Synthetic UAT & Accessibility Hardening", () => {
       });
       expect(unlabeledCount).toBe(0);
 
-      // Expand profile & delete <details> and check zero horizontal overflow
+      // Expand profile & delete <details> in Me tab and check zero horizontal overflow
+      await page.getByRole("button", { name: "Me" }).click();
+      await expect(page.getByRole("button", { name: "Hapus akun dan data" })).toHaveCount(0); // inside closed <details>
       await page.getByText("Pengaturan Profil (Lokal)").click();
       await page.locator("summary", { hasText: "Hapus akun dan data" }).click();
       await expect(page.getByRole("button", { name: "Hapus akun dan data" })).toBeDisabled();
@@ -89,12 +91,14 @@ test.describe("M6 Local Synthetic UAT & Accessibility Hardening", () => {
     });
     expect(badTz.status()).toBe(400);
 
+    await page.getByRole("button", { name: "Me" }).click();
     await page.getByText("Pengaturan Profil (Lokal)").click();
     await page.getByLabel("Nama tampilan (opsional)").fill("Penguji Sintetis M6");
     await page.getByRole("button", { name: "Simpan profil" }).click();
     await expect(page.getByText("Pengaturan profil lokal disimpan.")).toBeVisible();
 
     await page.reload();
+    await page.getByRole("button", { name: "Me" }).click();
     await page.getByText("Pengaturan Profil (Lokal)").click();
     await expect(page.getByLabel("Nama tampilan (opsional)")).toHaveValue("Penguji Sintetis M6");
 

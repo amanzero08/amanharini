@@ -94,6 +94,7 @@ test.describe("M1 Hardening: Auth, Session, CSRF, Input Validation, and Mutation
     expect(new Date(created.created_at).getFullYear()).toBeGreaterThanOrEqual(2026);
 
     await pageA.reload();
+    await pageA.getByRole("button", { name: "My Journal" }).click();
     await expect(pageA.getByText("Catatan M1 sintetis A")).toBeVisible();
     await expect(pageA.getByText("Versi 1")).toBeVisible();
 
@@ -117,6 +118,7 @@ test.describe("M1 Hardening: Auth, Session, CSRF, Input Validation, and Mutation
 
     // UI Edit vs Delete race: reload to see v2, open edit textarea, delete behind the scenes, submit edit -> draft preserved!
     await pageA.reload();
+    await pageA.getByRole("button", { name: "My Journal" }).click();
     await pageA.getByRole("button", { name: "Edit" }).click();
     const editBox = pageA.locator("li.entry textarea");
     await editBox.fill("Draf edit yang harus tetap utuh");

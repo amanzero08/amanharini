@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { BrandHeaderLogo, BrandMark } from "@/components/brand-assets";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { AUTH_COPY, UI_CONFIG } from "@/config/ui";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
@@ -40,7 +41,7 @@ export default function LoginPage() {
       }
 
       if (!data.session) {
-        setMessage("Pendaftaran berhasil. Silakan konfirmasi email Anda terlebih dahulu sebelum masuk.");
+        setMessage(AUTH_COPY.verifyEmailNotice);
         return;
       }
 
@@ -51,37 +52,63 @@ export default function LoginPage() {
     }
   }
 
+  const isSignIn = mode === "signin";
+
   return (
     <main className="shell">
       <header className="header">
         <BrandHeaderLogo />
         <div className="header-actions">
           <ThemeToggle />
-          <span className="badge">M1 Local Auth (Sintetis)</span>
+          <span className="badge">{AUTH_COPY.badge}</span>
         </div>
       </header>
       <div className="prototype-notice" role="note">
-        Hanya untuk pengujian lokal dengan akun & data sintetis. Jangan gunakan kata sandi asli atau data pribadi.
+        {AUTH_COPY.notice}
       </div>
       <section className="workspace" aria-labelledby="auth-title">
-        <p className="eyebrow">A little good, every day.</p>
-        <h1 id="auth-title">{mode === "signin" ? "Masuk ke ruang uji M1" : "Daftar akun uji M1"}</h1>
-        <p className="description">
-          Ruang pribadi untuk menyimpan dan kembali menemukan pengalamanmu. Catatanmu pribadi; tidak ada kewajiban menulis setiap hari.
-        </p>
+        <p className="eyebrow">{AUTH_COPY.eyebrow}</p>
+        <h1 id="auth-title">{isSignIn ? AUTH_COPY.signInTitle : AUTH_COPY.signUpTitle}</h1>
+        <p className="description">{AUTH_COPY.description}</p>
         <div className="auth-card">
           <BrandMark size={40} />
           <form onSubmit={handleSubmit}>
-            <label htmlFor="auth-email">Email sintetis</label>
-            <input id="auth-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-            <label htmlFor="auth-password">Kata sandi</label>
-            <input id="auth-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
+            <label htmlFor="auth-email">{AUTH_COPY.emailLabel}</label>
+            <input
+              id="auth-email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+            <label htmlFor="auth-password">{AUTH_COPY.passwordLabel}</label>
+            <input
+              id="auth-password"
+              type="password"
+              autoComplete={isSignIn ? "current-password" : "new-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={UI_CONFIG.minPasswordLength}
+            />
             <p className="status" role="status" aria-live="polite">{message}</p>
-            <button className="primary" type="submit" disabled={pending || !email.trim() || password.length < 6}>
-              {pending ? "Memproses…" : mode === "signin" ? "Masuk" : "Daftar"}
+            <button
+              className="primary"
+              type="submit"
+              disabled={pending || !email.trim() || password.length < UI_CONFIG.minPasswordLength}
+            >
+              {pending ? AUTH_COPY.pendingAction : isSignIn ? AUTH_COPY.signInAction : AUTH_COPY.signUpAction}
             </button>{" "}
-            <button className="secondary" type="button" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setMessage(""); }}>
-              {mode === "signin" ? "Belum punya akun? Daftar" : "Sudah punya akun? Masuk"}
+            <button
+              className="secondary"
+              type="button"
+              onClick={() => {
+                setMode(isSignIn ? "signup" : "signin");
+                setMessage("");
+              }}
+            >
+              {isSignIn ? AUTH_COPY.switchToSignUp : AUTH_COPY.switchToSignIn}
             </button>
           </form>
         </div>
