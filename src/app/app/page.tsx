@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { BrandHeaderLogo } from "@/components/brand-assets";
 import { ensureProfileAndSettings, requireVerifiedUser } from "@/lib/supabase/server";
 import { JournalClient } from "./journal-client";
 
@@ -52,7 +53,7 @@ export default function ProtectedAppPage() {
   return (
     <main className="shell">
       <header className="header">
-        <span className="brand">amanharini<span aria-hidden="true">.</span></span>
+        <BrandHeaderLogo />
         <span className="badge">M1 Local Auth</span>
       </header>
       <div className="prototype-notice" role="note">

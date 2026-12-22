@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SignatureIcon } from "@/components/brand-assets";
 
 /** Simulasi UX lokal; tidak mengakses mikrofon atau layanan transkripsi. */
 export function SyntheticVoice({ onInsert }: { onInsert: (text: string) => void }) {
@@ -15,7 +16,10 @@ export function SyntheticVoice({ onInsert }: { onInsert: (text: string) => void 
   }, [reviewing, transcript]);
 
   return <section aria-labelledby="synthetic-voice-title">
-    <h2 id="synthetic-voice-title">Simulasi transkrip</h2>
+    <h2 id="synthetic-voice-title" className="inline-icon-heading">
+      <SignatureIcon name="voice" active={reviewing} className="action-icon" />
+      <span>Simulasi transkrip</span>
+    </h2>
     <p className="hint">Ini bukan rekaman atau transkripsi. Mikrofon tidak diakses; contoh tetap dibuat di halaman untuk menguji peninjauan teks. Contoh yang sedang ditinjau tetap ada saat berpindah navigasi, tetapi hilang saat halaman dimuat ulang atau ditutup.</p>
     {!reviewing ? <button type="button" onClick={() => { setTranscript("Contoh transkrip fiktif."); setReviewing(true); }}>Coba contoh transkrip</button> : <>
       <label htmlFor="synthetic-transcript">Tinjau contoh transkrip</label>
@@ -36,12 +40,15 @@ export function SyntheticCompanion({ source }: { source: string }) {
   const [responseSource, setResponseSource] = useState<string | null>(null);
 
   return <section aria-labelledby="synthetic-companion-title">
-    <h2 id="synthetic-companion-title">Simulasi tanggapan</h2>
+    <h2 id="synthetic-companion-title" className="inline-icon-heading">
+      <SignatureIcon name="reflect" active={responseSource !== null} className="action-icon" />
+      <span>Simulasi tanggapan</span>
+    </h2>
     <p className="hint">Respons tetap untuk demonstrasi, bukan AI. Tidak ada konten yang dikirim; pilihan ini bukan izin pemrosesan data produksi.</p>
     <label><input type="checkbox" checked={allowed} onChange={(event) => setAllowed(event.target.checked)} /> Izinkan simulasi lokal</label>{" "}
     <button type="button" disabled={!allowed} onClick={() => setResponseSource(source)}>Minta contoh tanggapan</button>
-    {responseSource !== null && <div className="entry">
-      <strong>Contoh tanggapan tetap</strong>
+    {responseSource !== null && <div className="ai-reflection">
+      <strong className="ui-label">Contoh tanggapan tetap</strong>
       <p>Terima kasih telah mencoba contoh ini.</p>
       {responseSource !== source && <p className="hint">Sumber contoh telah berubah sejak tanggapan diminta.</p>}
     </div>}

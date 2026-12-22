@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { BrandHeaderLogo, BrandMark, SignatureIcon } from "@/components/brand-assets";
 import { SyntheticCompanion, SyntheticVoice } from "./synthetic-features";
 
 type View = "today" | "journal" | "detail" | "me";
@@ -123,15 +124,18 @@ export default function Home() {
   return (
     <main className="shell">
       <header className="header">
-        <span className="brand">amanharini<span aria-hidden="true">.</span></span>
+        <BrandHeaderLogo />
         <span className="badge">Prototipe sintetis</span>
       </header>
       <div className="prototype-notice" role="note">
         Hanya untuk contoh sintetis. Jangan masukkan data pribadi. Semua isi hilang saat halaman dimuat ulang atau ditutup; tidak ada akun atau penyimpanan.
       </div>
       <nav className="navigation" aria-label="Navigasi prototipe">
-        {([ ["today", "Hari Ini"], ["journal", "Jurnal"], ["me", "Saya"] ] as const).map(([key, label]) => (
-          <button key={key} type="button" aria-current={view === key ? "page" : undefined} onClick={() => { if (view === "detail" && !leaveEdit()) return; setView(key); setMessage(""); }}>{label}</button>
+        {([ ["today", "Hari Ini", "today"], ["journal", "Jurnal", "journal"], ["me", "Saya", "me"] ] as const).map(([key, label, icon]) => (
+          <button key={key} type="button" aria-current={view === key ? "page" : undefined} onClick={() => { if (view === "detail" && !leaveEdit()) return; setView(key); setMessage(""); }}>
+            <SignatureIcon name={icon} active={view === key} className="nav-icon" />
+            <span>{label}</span>
+          </button>
         ))}
       </nav>
       <p className="status" role="status">{message}</p>
@@ -175,8 +179,13 @@ export default function Home() {
                 </li>)}</ul>
               )}
             </div>
-          ) : activeEntries.length === 0 ? <p className="description">Belum ada contoh. Ketika ingin mencoba, ruang ini tersedia.</p> : (
-            <ul className="entry-list">{activeEntries.map((entry) => <li key={entry.id} className="entry"><p>{entry.text}</p>{entry.continuations.some((part) => !part.deletedAt) && <p>Ada lanjutan</p>}<button type="button" onClick={() => { setSelectedId(entry.id); setFocusPart(null); setMessage(""); setView("detail"); }}>Buka contoh</button>{" "}<button type="button" onClick={() => { if (!window.confirm("Sembunyikan contoh ini beserta lanjutannya? Contoh tetap di memori hingga halaman ditutup atau dimuat ulang; draf dibuang.")) return; const deletedAt = new Date().toISOString(); setEntries((current) => current.map((item) => item.id === entry.id ? { ...item, deletedAt } : item)); setContinuationDrafts((current) => { const next = { ...current }; delete next[entry.id]; return next; }); setMessage("Contoh dan lanjutannya disembunyikan; masih ada di memori halaman."); }}>Hapus contoh</button></li>)}</ul>
+          ) : activeEntries.length === 0 ? (
+            <div className="empty-state">
+              <BrandMark size={40} />
+              <p className="description">Belum ada contoh. Ketika ingin mencoba, ruang ini tersedia.</p>
+            </div>
+          ) : (
+            <ul className="entry-list">{activeEntries.map((entry) => <li key={entry.id} className="entry"><p className="entry-original">{entry.text}</p>{entry.continuations.some((part) => !part.deletedAt) && <p className="ui-label">Ada lanjutan</p>}<button type="button" onClick={() => { setSelectedId(entry.id); setFocusPart(null); setMessage(""); setView("detail"); }}>Buka contoh</button>{" "}<button type="button" onClick={() => { if (!window.confirm("Sembunyikan contoh ini beserta lanjutannya? Contoh tetap di memori hingga halaman ditutup atau dimuat ulang; draf dibuang.")) return; const deletedAt = new Date().toISOString(); setEntries((current) => current.map((item) => item.id === entry.id ? { ...item, deletedAt } : item)); setContinuationDrafts((current) => { const next = { ...current }; delete next[entry.id]; return next; }); setMessage("Contoh dan lanjutannya disembunyikan; masih ada di memori halaman."); }}>Hapus contoh</button></li>)}</ul>
           )}
           <button className="secondary" type="button" onClick={() => setView("today")}>Tulis contoh</button>
         </section>

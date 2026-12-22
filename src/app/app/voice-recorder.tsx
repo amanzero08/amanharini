@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { SignatureIcon } from "@/components/brand-assets";
 import {
   DEFAULT_STT_LANGUAGE,
   MAX_AUDIO_BYTES,
@@ -268,7 +269,14 @@ export function VoiceRecorder({
 
   return (
     <section className="entry" aria-labelledby="m3-voice-title">
-      <h2 id="m3-voice-title">Input Suara (M3 Lokal / Sintetis)</h2>
+      <h2 id="m3-voice-title" className="inline-icon-heading">
+        <SignatureIcon
+          name="voice"
+          active={state === "recording" || state === "uploading_transcribing" || state === "review_edit"}
+          className="action-icon"
+        />
+        <span>Input Suara (M3 Lokal / Sintetis)</span>
+      </h2>
       <p className="hint">
         Mikrofon hanya digunakan untuk menyiapkan transkrip draf lokal (simulasi M3, {DEFAULT_STT_LANGUAGE}, maks{" "}
         {MAX_AUDIO_DURATION_SECONDS}s / 10 MB). Audio tidak dikirim ke provider eksternal atau disimpan permanen.

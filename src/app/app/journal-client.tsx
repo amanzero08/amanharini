@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { BrandMark, SignatureIcon } from "@/components/brand-assets";
 import type { GroupedSearchResult } from "@/lib/journal/search";
 import { VoiceRecorder } from "./voice-recorder";
 
@@ -71,6 +72,7 @@ export function JournalClient({
   const [editing, setEditing] = useState<{ kind: "entry" | "continuation"; id: string; version: number; text: string } | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<GroupedSearchResult[] | null>(null);
+  const [activeNav, setActiveNav] = useState<"today" | "journal" | "tree" | "me">("today");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -422,6 +424,27 @@ export function JournalClient({
 
   return (
     <>
+      <nav className="navigation" aria-label="Navigasi ruang">
+        {(
+          [
+            ["today", "Today", "section-today"],
+            ["journal", "My Journal", "section-journal"],
+            ["tree", "Goodness Tree", "section-tree"],
+            ["me", "Me", "section-me"],
+          ] as const
+        ).map(([key, label, targetId]) => (
+          <a
+            key={key}
+            href={`#${targetId}`}
+            aria-current={activeNav === key ? "page" : undefined}
+            onClick={() => setActiveNav(key)}
+          >
+            <SignatureIcon name={key} active={activeNav === key} className="nav-icon" />
+            <span>{label}</span>
+          </a>
+        ))}
+      </nav>
+
       <p className="status" role="status" aria-live="polite">{message}</p>
 
       {deletionReceipt && (
@@ -457,7 +480,7 @@ export function JournalClient({
               </form>
             ) : (
               <>
-                <p>{selectedEntry.content}</p>
+                <p className="entry-original">{selectedEntry.content}</p>
                 <p className="hint">Versi {selectedEntry.version}</p>
                 <button type="button" onClick={() => setEditing({ kind: "entry", id: selectedEntry.id, version: selectedEntry.version, text: selectedEntry.content })}>Edit</button>{" "}
                 <button type="button" onClick={() => handleSoftDeleteEntry(selectedEntry)}>Hapus</button>
@@ -478,7 +501,7 @@ export function JournalClient({
                   </form>
                 ) : (
                   <>
-                    <p>{part.content}</p>
+                    <p className="entry-original">{part.content}</p>
                     <p className="hint">Versi {part.version}</p>
                     <button type="button" onClick={() => setEditing({ kind: "continuation", id: part.id, version: part.version, text: part.content })}>Edit lanjutan</button>{" "}
                     <button type="button" onClick={() => handleSoftDeleteContinuation(part)}>Hapus lanjutan</button>
@@ -495,7 +518,10 @@ export function JournalClient({
           </form>
 
           <section className="entry" aria-labelledby="m4-ai-title">
-            <h3 id="m4-ai-title">Pendamping Refleksi (Simulasi AI M4 Sintetis)</h3>
+            <h3 id="m4-ai-title" className="inline-icon-heading">
+              <SignatureIcon name="reflect" active={aiBusy || reflections.length > 0} className="action-icon" />
+              <span>Pendamping Refleksi (Simulasi AI M4 Sintetis)</span>
+            </h3>
             <p className="hint">Simulasi lokal deterministik; simpan catatan tidak memanggil AI. Memerlukan izin dan permintaan eksplisit.</p>
             <button type="button" disabled={!aiEnabled || aiBusy || busy} onClick={() => handleRequestReflection()}>
               {aiBusy ? "Memproses tanggapan…" : "Minta tanggapan (Simulasi M4)"}
@@ -511,8 +537,8 @@ export function JournalClient({
               </button>
             )}
             {reflections.map((r) => (
-              <div key={r.id} className="entry">
-                <strong>Simulasi AI M4 ({r.response_type === "safety_fallback" ? "Fallback Safety" : "Sintetis"})</strong>
+              <div key={r.id} className="ai-reflection">
+                <strong className="ui-label">Simulasi AI M4 ({r.response_type === "safety_fallback" ? "Fallback Safety" : "Sintetis"})</strong>
                 {r.is_stale && <p className="hint">Dibuat sebelum perubahan terakhir</p>}
                 <p>{r.content}</p>
               </div>
@@ -527,7 +553,7 @@ export function JournalClient({
         </section>
       ) : (
         <>
-          <form onSubmit={handleCreate}>
+          <form id="section-today" onSubmit={handleCreate}>
             <label htmlFor="m1-draft">Catatan sintetis (tersimpan di Supabase lokal)</label>
             <textarea id="m1-draft" rows={4} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Tulis contoh catatan fiktif…" />
             <button className="primary" type="submit" disabled={busy || !draft.trim()}>Simpan catatan</button>
@@ -540,7 +566,7 @@ export function JournalClient({
             }}
           />
 
-          <form className="search" onSubmit={handleSearch}>
+          <form id="section-journal" className="search" onSubmit={handleSearch}>
             <label htmlFor="m2-search">Cari catatan</label>
             <input id="m2-search" type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
             <button className="secondary" type="submit" disabled={busy}>Cari</button>{" "}
@@ -571,6 +597,11 @@ export function JournalClient({
                 </ul>
               )}
             </div>
+          ) : entries.length === 0 ? (
+            <div className="empty-state">
+              <BrandMark size={40} />
+              <p className="description">Belum ada catatan sintetis. Mulai tulis catatan pertama Anda di atas.</p>
+            </div>
           ) : (
             <ul className="entry-list">
               {entries.map((entry) => (
@@ -584,7 +615,7 @@ export function JournalClient({
                     </form>
                   ) : (
                     <>
-                      <p>{entry.content}</p>
+                      <p className="entry-original">{entry.content}</p>
                       <p className="hint">Versi {entry.version}</p>
                       <button type="button" onClick={() => openDetail(entry.id)}>Buka</button>{" "}
                       <button type="button" onClick={() => setEditing({ kind: "entry", id: entry.id, version: entry.version, text: entry.content })}>Edit</button>{" "}
@@ -595,7 +626,18 @@ export function JournalClient({
               ))}
             </ul>
           )}
-          <section className="entry" aria-labelledby="m5-rights-title">
+
+          <section id="section-tree" className="entry" aria-labelledby="goodness-tree-title">
+            <h2 id="goodness-tree-title" className="inline-icon-heading">
+              <SignatureIcon name="tree" active={entries.length > 0} className="action-icon" />
+              <span>Goodness Tree (Pratinjau Simbolis)</span>
+            </h2>
+            <p className="hint">
+              Pertumbuhan tanpa tekanan: setiap catatan yang Anda simpan menumbuhkan ketenangan tanpa skor, tanpa peringkat, dan tidak pernah layu.
+            </p>
+          </section>
+
+          <section id="section-me" className="entry" aria-labelledby="m5-rights-title">
             <h2 id="m5-rights-title">Hak Data (Ekspor &amp; Penghapusan Akun M5 Lokal)</h2>
             <div>
               <label>

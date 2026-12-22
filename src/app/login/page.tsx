@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { BrandHeaderLogo, BrandMark } from "@/components/brand-assets";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
@@ -52,13 +53,14 @@ export default function LoginPage() {
   return (
     <main className="shell">
       <header className="header">
-        <span className="brand">amanharini<span aria-hidden="true">.</span></span>
+        <BrandHeaderLogo />
         <span className="badge">M1 Local Auth (Sintetis)</span>
       </header>
       <div className="prototype-notice" role="note">
         Hanya untuk pengujian lokal dengan akun & data sintetis. Jangan gunakan kata sandi asli atau data pribadi.
       </div>
       <section className="workspace" aria-labelledby="auth-title">
+        <BrandMark size={44} />
         <h1 id="auth-title">{mode === "signin" ? "Masuk ke ruang uji M1" : "Daftar akun uji M1"}</h1>
         <form onSubmit={handleSubmit}>
           <label htmlFor="auth-email">Email sintetis</label>

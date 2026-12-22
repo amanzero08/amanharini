@@ -1,7 +1,7 @@
 # STATUS.md — amanharini
 
-**Last Updated:** 2026-12-19  
-**Current Milestone:** M6 — Integrated Readiness Audit Completed (Local Synthetic Demo Ready; `G1–G4` Remain Blocked)  
+**Last Updated:** 2026-12-22  
+**Current Milestone:** M6 — Integrated Readiness Audit & Design System v1.0 Sync Completed (Local Synthetic Demo Ready; `G1–G4` Remain Blocked)  
 **Acuan Utama:** `referensi/Implementation & Release Plan v.1.2.md` & `referensi/Backlog Implementasi dan Bukti.md`
 
 ---
@@ -17,6 +17,7 @@
 - **Local Synthetic UAT & Accessibility Hardening `M6` Selesai (`31/31` E2E, `referensi/M6 UAT & Accessibility Evidence (Local).md`):**
   - Perbaikan aksesibilitas & responsif (`globals.css` focus-visible/44px/wrapping, label `<textarea>` edit inline, `aria-live="polite"`, serta `GET/PATCH /api/settings/profile` untuk `display_name`/`timezone`/`locale`).
   - Uji E2E `tests/m6-uat-a11y.spec.ts` (`375px` & `1280px` zero overflow, 0 unlabeled inputs, keyboard-only journey, profile persistence) lulus; `supabase db advisors` (`No issues found`).
+  - **Sinkronisasi AMANHARINI Design System v1.0 (2026-12-22):** Token warna Light (*Parchment Cream* `#F4F0E8`) & Dark (*Night Pine* `#152822`), tipografi (`Plus Jakarta Sans`, `Inter`, `Cormorant Garamond`) beserta pemisahan data (`.entry-original`, `.ai-reflection`, `.ui-label`), metadata/OG/ikon brand, 6 *Signature App Icons*, dan pembersihan ikon boilerplate `public/` telah disinkronkan (`pnpm lint`, `pnpm build`, dan `31/31` E2E lulus).
   - **Jalur Selanjutnya:** Bukan penambahan fitur kode — fokus berikutnya adalah **penunjukan pemilik independen (`Privacy/Legal`, `Safety`, `UX`, `Operations`), parameter `Plan-01`, due diligence provider, review hukum/safety, dan validasi bertahap `G1–G4`**.
 
 ---
