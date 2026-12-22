@@ -10,25 +10,27 @@
 
 ## 1. Penunjukan Pemilik Independen (`M0-01` Gap Closure)
 
-| Peran Domain | Cakupan Keputusan & Gate | Nama / Pihak Ditunjuk | Tanggal Penunjukan | Status |
+> **Catatan Pencarian Pemilik Independen:** Nama/pihak independen belum ditetapkan (`Open`). Seluruh parameter `Plan-01` di bawah berstatus *usulan arah produk* sampai peninjau independen yang relevan menandatangani persetujuan masing-masing.
+
+| Peran Domain | Cakupan Keputusan & Gate | Kriteria Minimum Reviewer | Nama / Pihak Ditunjuk | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **Security (Independen)** | Review *grants*/RLS, manajemen *secret*, isolasi A/B/`anon`, audit staging (`DS-01`, `G1`, `G2`, `G4`) | *[Isi nama/pihak independen]* | *[YYYY-MM-DD]* | **Open (Wajib untuk `G1`)** |
-| **Privacy / Legal** | Dasar hukum, kebijakan privasi, batasan usia (`DS-07`), TTL *soft delete* (`DS-02`), kontrak *no-training* (`DS-04`), hak data (`DS-05`) | *[Isi nama/pihak independen]* | *[YYYY-MM-DD]* | **Open (Wajib untuk `G1`)** |
-| **Safety** | Taksonomi risiko 6-kategori, sumber bantuan darurat wilayah (`DS-08`), evaluasi manusia (`AI-T04`), `G2`, `G4` | *[Isi nama/pihak independen]* | *[YYYY-MM-DD]* | **Open (Wajib untuk `G2`)** |
-| **UX (Independen)** | Review alur penulisan, *copy* jujur, *consent* eksplisit, penutupan `SR-04`/`SR-08`, aksesibilitas (`WCAG 2.2 AA`) | *[Isi nama/pihak independen]* | *[YYYY-MM-DD]* | **Open (Wajib untuk `G3`)** |
-| **Operations** | Hosting staging/prod, backup/restore nyata, rekonsiliasi *deletion*, monitoring tanpa konten sensitif, SLO & *on-call* (`Plan-01`, `G3`, `G4`) | *[Isi nama/pihak independen]* | *[YYYY-MM-DD]* | **Open (Wajib untuk `G3`)** |
+| **Security (Independen)** | Review *grants*/RLS, manajemen *secret*, isolasi A/B/`anon`, audit staging (`DS-01`, `G1`, `G2`, `G4`) | Berpengalaman audit Supabase/PostgreSQL RLS & AppSec web | *Open — cari sebelum `G1`* | **Open (Wajib untuk `G1`)** |
+| **Privacy / Legal** | Dasar hukum, kebijakan privasi, batasan usia (`DS-07`), TTL *soft delete* (`DS-02`), kontrak *no-training* (`DS-04`), hak data (`DS-05`) | Memahami UU PDP Indonesia & perjanjian pemrosesan data AI/STT | *Open — cari sebelum `G1`* | **Open (Wajib untuk `G1`)** |
+| **Safety** | Taksonomi risiko 6-kategori, sumber bantuan darurat wilayah (`DS-08`), evaluasi manusia (`AI-T04`), `G2`, `G4` | Latar belakang keselamatan pengguna / kesehatan mental / *trust & safety* | *Open — cari sebelum `G2`* | **Open (Wajib untuk `G2`)** |
+| **UX (Independen)** | Review alur penulisan, *copy* jujur, *consent* eksplisit, penutupan `SR-04`/`SR-08`, aksesibilitas (`WCAG 2.2 AA`) | Praktisi UX riset/aksesibilitas yang tidak menulis kode inti | *Open — cari sebelum `G3`* | **Open (Wajib untuk `G3`)** |
+| **Operations** | Hosting staging/prod, backup/restore nyata, rekonsiliasi *deletion*, monitoring tanpa konten sensitif, SLO & *on-call* (`Plan-01`, `G3`, `G4`) | Pengalaman SRE/DevOps & manajemen insiden database | *Open — cari sebelum `G3`* | **Open (Wajib untuk `G3`)** |
 
 ---
 
 ## 2. Penetapan Parameter `Plan-01`
 
-| Parameter | Keputusan yang Diperlukan | Opsi / Usulan Awal | Keputusan Final | Pemilik Penyetuju |
+| Parameter | Keputusan yang Diperlukan | Arah Produk Terpilih (Draf) | Status Persetujuan | Pemilik Penyetuju |
 | :--- | :--- | :--- | :--- | :--- |
-| **Wilayah & Yurisdiksi Target (`DS-07`)** | Negara/wilayah operasi pertama, dasar hukum pemrosesan, dan batas usia minimum pengguna | Indonesia (`UU PDP`), usia minimum (mis. `18+` atau sesuai persetujuan legal) | *[Belum ditetapkan]* | `Privacy/Legal` + `Product` |
-| **Platform & Perangkat Target** | Browser desktop & mobile yang didukung resmi pada beta/MVP | Desktop Chromium + iOS Safari + Android Chrome | *[Belum ditetapkan]* | `Engineering` + `UX` |
-| **Fase Peserta & Batas Kuota** | Jumlah peserta *Private Beta* (`G3`), kriteria rekrutmen, dan mekanisme *consent* riset terpisah | Internal/tertutup (mis. 10–30 peserta undangan) | *[Belum ditetapkan]* | `Product` + `Privacy/Legal` |
-| **Kapasitas & Anggaran** | Anggaran bulanan hosting (Supabase/Vercel), kuota STT, dan kuota AI | *[Tentukan pagu biaya & rate-limit]* | *[Belum ditetapkan]* | `Product` + `Operations` |
-| **SLO & Alerting Produksi (`M5`)** | Target ketersediaan, latensi API, waktu penyelesaian *account deletion* (`DS-05`), dan kanal *on-call* | *[Tentukan setelah `Operations` ditunjuk]* | *[Belum ditetapkan]* | `Operations` |
+| **Wilayah & Yurisdiksi Target (`DS-07`)** | Negara/wilayah operasi pertama, dasar hukum pemrosesan, dan batas usia minimum pengguna | **Indonesia (`UU PDP`, usia minimum `18+`)** | *Usulan Product; menunggu sign-off `Privacy/Legal`* | `Privacy/Legal` + `Product` |
+| **Platform & Perangkat Target** | Browser desktop & mobile yang didukung resmi pada beta/MVP | **Mobile-first Web/PWA (`iOS Safari` + `Android Chrome` prioritas utama)** | *Usulan Product; wajib uji fisik `M3`/`M6`* | `Engineering` + `UX` |
+| **Fase Peserta & Batas Kuota** | Jumlah peserta *Private Beta* (`G3`), kriteria rekrutmen, dan mekanisme *consent* riset terpisah | **Undangan tertutup internal (`10–30 peserta`, izin riset terpisah)** | *Usulan Product; menunggu `G3`* | `Product` + `Privacy/Legal` |
+| **Kapasitas & Anggaran** | Anggaran bulanan hosting (Supabase/Vercel), kuota STT, dan kuota AI | *[Belum ditetapkan — tentukan pagu biaya & rate-limit sebelum kontrak provider]* | **Terbuka** | `Product` + `Operations` |
+| **SLO & Alerting Produksi (`M5`)** | Target ketersediaan, latensi API, waktu penyelesaian *account deletion* (`DS-05`), dan kanal *on-call* | *[Belum ditetapkan — menunggu penunjukan `Operations`]* | **Terbuka** | `Operations` |
 
 ---
 
