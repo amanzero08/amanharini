@@ -14,6 +14,7 @@
 - **External STT, AI, Export, Account Deletion:** Masih nonaktif (`SyntheticSttAdapter` lokal tanpa panggilan jaringan; `SyntheticCompanion` tetap simulasi lokal).
 
 ### Status Pekerjaan Aktif
+- **Penyelarasan visual bertahap (2026-12-22):** Hierarki dan komposisi Today `/app`, header, kartu bersama, serta pengantar `/` dan login dirapikan berdasarkan panduan HTML. Today menampilkan catatan terakhir dengan akses ke detail; penyimpanan tetap tidak meminta AI secara otomatis. `GoodnessTree` menampilkan maks 12 momen terbaru dengan akses keyboard via daftar tombol. Tes tema/mobile dan akses catatan terakhir ditambahkan (`tests/ui-refactor.spec.ts`: 3/3). Pilihan tema terang eksplisit kini juga mengatur `color-scheme` kontrol bawaan saat sistem gelap; petunjuk jurnal kosong mengarah ke tab Today. `pnpm lint`, `pnpm build`, dan **34/34 E2E** lulus.
 - **Local Synthetic UAT & Accessibility Hardening `M6` Selesai (`31/31` E2E, `referensi/M6 UAT & Accessibility Evidence (Local).md`):**
   - Perbaikan aksesibilitas & responsif (`globals.css` focus-visible/44px/wrapping, label `<textarea>` edit inline, `aria-live="polite"`, serta `GET/PATCH /api/settings/profile` untuk `display_name`/`timezone`/`locale`).
   - Uji E2E `tests/m6-uat-a11y.spec.ts` (`375px` & `1280px` zero overflow, 0 unlabeled inputs, keyboard-only journey, profile persistence) lulus; `supabase db advisors` (`No issues found`).
@@ -118,7 +119,7 @@ Semua item di bawah berstatus **Terbuka** kecuali arah produk awal yang dicatat 
 
 - **Build (`pnpm build`):** ✅ Berhasil (Next.js 16.5.3, TypeScript, static/partial/dynamic routes generated)
 - **Lint (`pnpm lint`):** ✅ 0 error (ESLint 9 / `eslint-config-next`)
-- **E2E (`pnpm test:e2e`):** ✅ **31/31 skenario passing** pasca adopsi tata letak Design System v1.0 (`53c8516`: `journal`: 12, `synthetic-features`: 4, `m1-auth`: 2, `m2-journal`: 2, `m3-voice`: 3, `m4-ai`: 2, `m5-data-rights`: 3, `m6-uat-a11y`: 3)
+- **E2E (`pnpm test:e2e`):** ✅ **34/34 skenario passing** pasca penyelarasan visual (`journal`: 12, `synthetic-features`: 4, `m1-auth`: 2, `m2-journal`: 2, `m3-voice`: 3, `m4-ai`: 2, `m5-data-rights`: 3, `m6-uat-a11y`: 3, `ui-refactor`: 3)
 - **Database (`supabase db reset --local` & `supabase db advisors --local`):** ✅ Sukses (`0000`, `0001`, `0002`, `No issues found`), inspeksi katalog & uji isolasi/restore SQL `Data T01–T03` & `T12` lolos (`ROLLBACK`).
 - **Catatan:** Pengujian di atas hanya memvalidasi lingkungan lokal dengan akun & data sintetis. Ini **bukan** kelulusan gate `G1–G4` atau persetujuan produksi.
 

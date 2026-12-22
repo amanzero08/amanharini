@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AMANHARINI Design System v1.0 — Panduan Visual & Mockup Interaktif (Env A)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg-canvas: #F4F0E8;
+      --bg-surface: #ECE7DD;
+      --bg-elevated: #FAF8F3;
+      --text-primary: #2C3330;
+      --text-muted: #5B6B64;
+      --accent-primary: #1E3A32;
+      --accent-growth: #5B7A69;
+      --accent-light: #D4A84F;
+      --border-subtle: rgba(44, 51, 48, 0.10);
+    }
+    .theme-dark {
+      --bg-canvas: #152822;
+      --bg-surface: #1E3A32;
+      --bg-elevated: #1A312A;
+      --text-primary: #F4F0E8;
+      --text-muted: #A7B8AF;
+      --accent-primary: #D4A84F;
+      --accent-growth: #7A9E8A;
+      --accent-light: #E2BD6B;
+      --border-subtle: rgba(244, 240, 232, 0.10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      transition: background-color 0.3s ease, color 0.3s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    .font-serif-reflect { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .phone-frame {
+      width: 100%;
+      max-width: 390px;
+      height: 750px;
+      border-radius: 42px;
+      border: 8px solid #1C2421;
+      background-color: var(--p-canvas);
+      color: var(--p-text);
+      box-shadow: 0 28px 70px -20px rgba(10, 22, 18, 0.38);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .phone-light {
+      --p-canvas: #F4F0E8;
+      --p-surface: #ECE7DD;
+      --p-elevated: #FAF8F3;
+      --p-text: #2C3330;
+      --p-muted: #5B6B64;
+      --p-primary: #1E3A32;
+      --p-primary-fg: #F4F0E8;
+      --p-growth: #5B7A69;
+      --p-gold: #D4A84F;
+      --p-border: rgba(44, 51, 48, 0.10);
+    }
+    .phone-dark {
+      --p-canvas: #152822;
+      --p-surface: #1E3A32;
+      --p-elevated: #1A312A;
+      --p-text: #F4F0E8;
+      --p-muted: #A7B8AF;
+      --p-primary: #D4A84F;
+      --p-primary-fg: #152822;
+      --p-growth: #7A9E8A;
+      --p-gold: #E2BD6B;
+      --p-border: rgba(244, 240, 232, 0.12);
+    }
+    .phone-scroll::-webkit-scrollbar { width: 4px; }
+    .phone-scroll::-webkit-scrollbar-thumb { background: rgba(122, 158, 138, 0.28); border-radius: 99px; }
+    .reflection-quote { border-left: 2px solid var(--p-growth, var(--accent-growth)); padding-left: 14px; }
+    .top-tab-active { background-color: var(--accent-primary); color: #F4F0E8; }
+    .theme-dark .top-tab-active { color: #152822; }
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px);
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 60;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 480px) { .phone-frame { height: 700px; border-radius: 36px; border-width: 6px; } }
+  </style>
+</head>
+<body class="min-h-screen">
+  <header class="sticky top-0 z-40 backdrop-blur-md border-b" style="border-color: var(--border-subtle); background-color: color-mix(in srgb, var(--bg-canvas) 90%, transparent);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="header-logo-slot" class="w-8 h-8 shrink-0"></div>
+        <div class="flex items-baseline gap-2 truncate">
+          <span class="font-display text-base sm:text-lg tracking-[0.06em] font-medium">amanharini</span>
+          <span class="hidden sm:inline text-xs" style="color: var(--text-muted);">Design System v1.0 · Modern Organic Minimalism</span>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 p-1 rounded-full border" style="border-color: var(--border-subtle); background-color: var(--bg-surface);" aria-label="Navigasi utama">
+        <button data-view="prototype" class="main-tab top-tab-active px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer">Mockup Mobile</button>
+        <button data-view="system" class="main-tab px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer" style="color: var(--text-muted);">Design System &amp; Aset</button>
+        <button data-view="tokens" class="main-tab px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer" style="color: var(--text-muted);">Token CSS &amp; Tailwind</button>
+      </nav>
+
+      <button id="global-theme-btn" class="p-2 rounded-full border transition-colors shrink-0 cursor-pointer" style="border-color: var(--border-subtle); background-color: var(--bg-surface); color: var(--text-primary);" title="Ubah mode terang / gelap" aria-label="Ubah mode terang atau gelap">
+        <span id="theme-label" class="text-xs font-display px-1">Gelap</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <!-- VIEW 1: INTERACTIVE MOBILE MOCKUP -->
+    <section id="view-prototype" class="view-section">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
+          <div class="space-y-2">
+            <p class="text-xs uppercase tracking-[0.14em]" style="color: var(--accent-growth);">Panduan Tampilan Env A · Modern Organic Minimalism</p>
+            <h1 class="font-serif-reflect text-4xl sm:text-5xl leading-[1.08] font-medium">Ruang pribadi untuk menyadari kebaikan.</h1>
+            <p class="text-sm leading-relaxed" style="color: var(--text-muted);">
+              Acuan interaksi &amp; tata letak aplikasi konsumen <strong>amanharini</strong>: tulis momen di <strong>Today</strong> (input suara terpisah dari simpan), lihat arsip &amp; lanjutan di <strong>My Journal</strong>, telusuri titik cahaya di <strong>Goodness Tree</strong>, dan atur privasi di <strong>Me</strong>.
+            </p>
+          </div>
+
+          <div class="rounded-2xl p-4 border space-y-3" style="border-color: var(--border-subtle); background-color: var(--bg-surface);">
+            <div class="flex items-center justify-between">
+              <span class="text-xs uppercase tracking-[0.12em] font-medium" style="color: var(--text-muted);">Loncat ke Layar</span>
+              <button id="phone-mode-toggle" class="text-xs px-2.5 py-1 rounded-full border cursor-pointer" style="border-color: var(--border-subtle); background-color: var(--bg-elevated);">
+                Mode Layar: <span id="phone-mode-label">Otomatis</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button data-jump="today" class="jump-btn text-left px-3.5 py-2.5 rounded-xl border text-sm cursor-pointer" style="border-color: var(--border-subtle); background-color: var(--bg-elevated);">
+                <div class="font-display font-medium">Today</div>
+                <div class="text-xs" style="color: var(--text-muted);">Tulis &amp; refleksi</div>
+              </button>
+              <button data-jump="journal" class="jump-btn text-left px-3.5 py-2.5 rounded-xl border text-sm cursor-pointer" style="border-color: var(--border-subtle); background-color: var(--bg-elevated);">
+                <div class="font-display font-medium">My Journal</div>
+                <div class="text-xs" style="color: var(--text-muted);">Arsip &amp; lanjutan</div>
+              </button>
+              <button data-jump="tree" class="jump-btn text-left px-3.5 py-2.5 rounded-xl border text-sm cursor-pointer" style="border-color: var(--border-subtle); background-color: var(--bg-elevated);">
+                <div class="font-display font-medium">Goodness Tree</div>
+                <div class="text-xs" style="color: var(--text-muted);">Simbol perjalanan</div>
+              </button>
+              <button data-jump="me" class="jump-btn text-left px-3.5 py-2.5 rounded-xl border text-sm cursor-pointer" style="border-color: var(--border-subtle); background-color: var(--bg-elevated);">
+                <div class="font-display font-medium">Me</div>
+                <div class="text-xs" style="color: var(--text-muted);">Privasi &amp; data</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2 pl-4 border-l-2" style="border-color: var(--accent-light);">
+            <p class="font-serif-reflect italic text-lg leading-snug">“The interface should disappear; the experience should remain.”</p>
+            <p class="text-xs leading-relaxed" style="color: var(--text-muted);">Tanpa skor kebaikan, tanpa streak, tanpa pohon layu. AI Reflection memakai garis vertikal 2px (bukan chat bubble).</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 flex justify-center">
+          <div id="phone-frame" class="phone-frame phone-light">
+            <div class="px-7 pt-4 pb-2 flex items-center justify-between text-[11px] font-medium shrink-0 opacity-80">
+              <span>09:41</span>
+              <div class="w-24 h-5 rounded-full bg-black/90 mx-auto"></div>
+              <span>5G</span>
+            </div>
+            <div class="px-6 pt-2 pb-3 flex items-center justify-between shrink-0 border-b" style="border-color: var(--p-border);">
+              <div id="phone-header-mark" class="w-7 h-7 shrink-0"></div>
+              <span id="phone-header-title" class="font-display text-sm font-medium tracking-[0.04em]">Selasa, 22 Des</span>
+              <button id="phone-privacy-pill" class="p-1.5 rounded-full opacity-75 hover:opacity-100 cursor-pointer" aria-label="Status privasi">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+            <div id="phone-body" class="phone-scroll flex-1 overflow-y-auto px-6 py-5"></div>
+            <nav id="phone-bottom-nav" class="px-4 py-2.5 border-t flex items-center justify-around shrink-0" style="border-color: var(--p-border); background-color: var(--p-canvas);" aria-label="Navigasi aplikasi"></nav>
+            <div id="phone-modal" class="hidden absolute inset-0 z-30 flex items-end justify-center p-4" style="background-color: rgba(10, 20, 17, 0.55); backdrop-filter: blur(3px);">
+              <div id="phone-modal-content" class="w-full rounded-3xl p-5 space-y-4 border" style="background-color: var(--p-canvas); border-color: var(--p-border); color: var(--p-text);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: DESIGN SYSTEM & BRAND ASSETS -->
+    <section id="view-system" class="view-section hidden space-y-10">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="max-w-2xl space-y-2">
+          <p class="text-xs uppercase tracking-[0.14em]" style="color: var(--accent-growth);">AMANHARINI Design System v1.0</p>
+          <h2 class="font-serif-reflect text-4xl font-medium">Modern Organic Minimalism</h2>
+          <p class="text-sm leading-relaxed" style="color: var(--text-muted);">Standar resmi identitas logo, 6 Signature App Icons, palet warna, tipografi pemisahan data, dan aturan konstitusional visual untuk Env A.</p>
+        </div>
+        <button id="toggle-safezone-btn" class="px-3.5 py-1.5 rounded-full text-xs font-medium border cursor-pointer" style="border-color: var(--border-subtle); background-color: var(--bg-elevated);">
+          Safe-Zone: <span id="safezone-label">Mati</span>
+        </button>
+      </div>
+
+      <div class="space-y-4"><h3 class="font-display text-base font-medium">1. Logomark (1:1)</h3><div id="grid-logomark" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div></div>
+      <div class="space-y-4"><h3 class="font-display text-base font-medium">2. Stacked Lockup</h3><div id="grid-stacked" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div></div>
+      <div class="space-y-4"><h3 class="font-display text-base font-medium">3. Horizontal Lockup &amp; Wordmark Only</h3><div id="grid-horizontal" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div></div>
+
+      <div class="space-y-4">
+        <h3 class="font-display text-base font-medium">4. Open Graph (OG) Image &amp; Banner Publik (1200×630)</h3>
+        <div id="og-preview-slot" class="rounded-2xl overflow-hidden border" style="border-color: var(--border-subtle);"></div>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <h3 class="font-display text-base font-medium">5. Signature App Icons (24×24 · Khas amanharini)</h3>
+          <p class="text-xs" style="color: var(--text-muted);">4 Ikon Navigasi Utama (Today, Journal, Tree, Me) + 2 Ikon Aksi (Reflect &amp; Voice) dengan aksen Quiet Gold saat aktif.</p>
+        </div>
+        <div id="grid-nav-icons" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div class="space-y-4">
+        <h3 class="font-display text-base font-medium">6. Palet Warna Resmi (Klik untuk salin HEX)</h3>
+        <div id="swatch-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CSS & TAILWIND TOKENS -->
+    <section id="view-tokens" class="view-section hidden space-y-6">
+      <div class="max-w-2xl space-y-2">
+        <p class="text-xs uppercase tracking-[0.14em]" style="color: var(--accent-growth);">Siap Implementasi Next.js</p>
+        <h2 class="font-serif-reflect text-4xl font-medium">Token CSS &amp; Tailwind</h2>
+        <p class="text-sm" style="color: var(--text-muted);">Salin langsung ke <code>src/app/globals.css</code> atau <code>tailwind.config.js</code>.</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="rounded-2xl border overflow-hidden bg-[#152822] text-[#F4F0E8]" style="border-color: var(--border-subtle);">
+          <div class="px-5 py-3 border-b border-white/10 flex items-center justify-between">
+            <span class="font-display text-xs tracking-wider uppercase text-[#A7B8AF]">globals.css</span>
+            <button id="copy-css-btn" class="text-xs px-3 py-1 rounded-full bg-[#D4A84F] text-[#152822] font-medium cursor-pointer">Salin CSS</button>
+          </div>
+          <pre id="css-code-block" class="p-5 text-xs leading-relaxed overflow-x-auto font-mono text-[#E6E2D8]"></pre>
+        </div>
+        <div class="rounded-2xl border overflow-hidden bg-[#152822] text-[#F4F0E8]" style="border-color: var(--border-subtle);">
+          <div class="px-5 py-3 border-b border-white/10 flex items-center justify-between">
+            <span class="font-display text-xs tracking-wider uppercase text-[#A7B8AF]">tailwind.config.js</span>
+            <button id="copy-tw-btn" class="text-xs px-3 py-1 rounded-full bg-[#D4A84F] text-[#152822] font-medium cursor-pointer">Salin Tailwind</button>
+          </div>
+          <pre id="tw-code-block" class="p-5 text-xs leading-relaxed overflow-x-auto font-mono text-[#E6E2D8]"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="px-4 py-2.5 rounded-full text-xs font-medium shadow-lg border bg-[#1E3A32] text-[#F4F0E8] border-[#D4A84F]/35"></div>
+
+  <script>
+    const iconInner = (ink, gold) => `<g id="amanharini-icon"><circle cx="100" cy="100" r="93" fill="none" stroke="${ink}" stroke-width="14"/><rect x="186" y="6" width="14" height="188" fill="${ink}"/><path fill="${ink}" d="M 132 182 C 113 185 103 168 103 144 C 103 121 118 99 139 87 C 140.4 86.2 139.6 85.0 137.8 85.7 C 122 92 109 102 100 116 C 102 96 100 79 90 66 C 82 56 71 52 57 52 C 62 58 65 65 66 73 C 68 85 78 93 92 94 C 93.6 94 94.4 92.9 94.1 91.2 C 92 80 86 70 78 62 C 77.2 61.2 78.2 60.4 79.5 61.2 C 89 68 95 79 96 93 C 97 104 95 113 91 124 C 85 139 83 152 80 163 C 76 177 67 185 50 182 C 74 195 108 195 132 182 Z"/><circle fill="${gold}" cx="129.02" cy="61.65" r="9.85"/></g>`;
+    const wordmarkInner = (ink) => `<g id="wordmark"><circle cx="45" cy="301.5" r="18.5" fill="none" stroke="${ink}" stroke-width="5"/><line x1="63.5" y1="281" x2="63.5" y2="322" stroke="${ink}" stroke-width="5"/><path d="M 88.5 281 L 88.5 322 M 88.5 297.2 A 13.7 13.7 0 0 1 115.9 297.2 L 115.9 322 M 115.9 297.2 A 13.7 13.7 0 0 1 143.3 297.2 L 143.3 322" fill="none" stroke="${ink}" stroke-width="5"/><circle cx="183.5" cy="301.5" r="18.5" fill="none" stroke="${ink}" stroke-width="5"/><line x1="202" y1="281" x2="202" y2="322" stroke="${ink}" stroke-width="5"/><path d="M 227.5 281 L 227.5 322 M 227.5 298.5 A 15 15 0 0 1 257.5 298.5 L 257.5 322" fill="none" stroke="${ink}" stroke-width="5"/><path d="M 281.5 264.5 L 281.5 322 M 281.5 298.5 A 15 15 0 0 1 311.5 298.5 L 311.5 322" fill="none" stroke="${ink}" stroke-width="5"/><circle cx="351.5" cy="301.5" r="18.5" fill="none" stroke="${ink}" stroke-width="5"/><line x1="370" y1="281" x2="370" y2="322" stroke="${ink}" stroke-width="5"/><path d="M 393 281 L 393 322 M 393 298.5 A 15 15 0 0 1 412.5 283.8" fill="none" stroke="${ink}" stroke-width="5"/><line x1="425" y1="281" x2="425" y2="322" stroke="${ink}" stroke-width="5"/><circle cx="425" cy="268.2" r="4.4" fill="${ink}"/><path d="M 449 281 L 449 322 M 449 298.5 A 15 15 0 0 1 479 298.5 L 479 322" fill="none" stroke="${ink}" stroke-width="5"/><line x1="502.5" y1="281" x2="502.5" y2="322" stroke="${ink}" stroke-width="5"/><circle cx="502.5" cy="268.2" r="4.4" fill="${ink}"/></g>`;
+    const buildMark = (bg, ink, gold, pad = 28) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${200+pad*2} ${200+pad*2}" role="img" aria-label="amanharini">${bg?`<rect width="${200+pad*2}" height="${200+pad*2}" fill="${bg}"/>`:''}<g transform="translate(${pad},${pad})">${iconInner(ink,gold)}</g></svg>`;
+    const buildStacked = (bg, ink, gold) => bg ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 467"><rect width="650" height="467" fill="${bg}"/><g transform="translate(60,60)"><g transform="translate(164.8,25)">${iconInner(ink,gold)}</g>${wordmarkInner(ink)}</g></svg>` : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 347"><g transform="translate(164.8,25)">${iconInner(ink,gold)}</g>${wordmarkInner(ink)}</svg>`;
+    const buildHoriz = (bg, ink, gold) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 138">${bg?`<rect width="700" height="138" fill="${bg}"/>`:''}<g transform="translate(24,24) scale(0.45)">${iconInner(ink,gold)}</g><g transform="translate(115.6,-255.5) scale(1.1)">${wordmarkInner(ink)}</g></svg>`;
+    const buildWord = (ink) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 523 98"><g transform="translate(-4,-244.5)">${wordmarkInner(ink)}</g></svg>`;
+    const buildOg = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><defs><radialGradient id="ogG" cx="50%" cy="38%" r="55%"><stop offset="0%" stop-color="#1E3A32"/><stop offset="100%" stop-color="#152822"/></radialGradient></defs><rect width="1200" height="630" fill="url(#ogG)"/><circle cx="600" cy="240" r="240" fill="none" stroke="#5B7A69" stroke-width="1" opacity="0.25"/><g transform="translate(335,92)"><g transform="translate(164.8,25)">${iconInner('#F4F0E8','#D4A84F')}</g>${wordmarkInner('#F4F0E8')}</g><text x="600" y="490" text-anchor="middle" fill="#F4F0E8" font-family="Georgia,serif" font-style="italic" font-size="28" opacity="0.92">A little good, every day.</text><text x="600" y="538" text-anchor="middle" fill="#D4A84F" font-family="sans-serif" font-size="14.5" letter-spacing="2.8" opacity="0.9">ROOTED IN LOVE · BUILT ON TRUST · GROWING THROUGH REFLECTION</text></svg>`;
+
+    const NAV_ICONS = [
+      { id: 'today', label: 'Today', meaning: 'Horizon tenang & titik fajar', p: (a, g) => `<path d="M3.5 17C6.5 15.2 9.2 14.5 12 14.5C14.8 14.5 17.5 15.2 20.5 17"/><path d="M7.5 14.6A4.5 4.5 0 0 1 16.5 14.6"/>${a?`<circle cx="12" cy="6.8" r="1.85" fill="${g}" stroke="none"/>`:`<path d="M12 6.2V7.8"/>`}` },
+      { id: 'journal', label: 'Journal', meaning: 'Halaman terbuka & penanda kontinuitas', p: (a, g) => `<path d="M12 6.5C10 5 7 4.5 4 5.2V18.2C7 17.5 10 18 12 19.5C14 18 17 17.5 20 18.2V5.2C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5V19.5"/><path d="M16 5.2V11.2"/>${a?`<circle cx="16" cy="11.5" r="1.65" fill="${g}" stroke="none"/>`:''}` },
+      { id: 'tree', label: 'Tree', meaning: 'Miniatur Goodness Tree bercahaya', p: (a, g) => `<path d="M7.5 20.2C9.5 19.5 11.2 18.6 12 17C12.8 18.6 14.5 19.5 16.5 20.2"/><path d="M12 17.2V9.2"/><path d="M12 13.4C9.5 13 7.5 11.2 7 8.4C9.5 8.4 11.2 9.8 12 11.8"/><path d="M12 12C14.5 11.6 16.5 9.8 17 7C14.5 7 12.8 8.4 12 10.4"/>${a?`<circle cx="12" cy="5.2" r="1.85" fill="${g}" stroke="none"/>`:`<path d="M12 9.2V6.6"/>`}` },
+      { id: 'me', label: 'Me', meaning: 'Lengkungan sanctuary & martabat manusia', p: (a, g) => `<path d="M19.2 14.5A7.8 7.8 0 1 1 14.5 4.7"/><circle cx="12" cy="10" r="2.5"/><path d="M7.6 18.2C8.5 15.8 10 14.8 12 14.8C14 14.8 15.5 15.8 16.4 18.2"/>${a?`<circle cx="17.9" cy="6.6" r="1.85" fill="${g}" stroke="none"/>`:''}` },
+      { id: 'reflect', label: 'Reflect (Companion)', meaning: 'Kurva saling mendengarkan & cahaya', p: (a, g) => `<path d="M6.2 14.8C5.4 11.4 7.6 8 11 7.4"/><path d="M17.8 9.2C18.6 12.6 16.4 16 13 16.6"/>${a?`<circle cx="12" cy="12" r="2" fill="${g}" stroke="none"/><circle cx="16.5" cy="5.8" r="1.15" fill="${g}" stroke="none"/>`:`<circle cx="12" cy="12" r="1.45"/>`}` },
+      { id: 'voice', label: 'Voice', meaning: 'Kapsul suara tenang & lengkungan organik', p: (a, g) => `<rect x="9.5" y="4.2" width="5" height="9.2" rx="2.5"/><path d="M6.2 11.5A5.8 5.8 0 0 0 17.8 11.5"/><path d="M12 17.3V20.2"/><path d="M9.5 20.2H14.5"/>${a?`<circle cx="12" cy="7.4" r="1.35" fill="${g}" stroke="none"/>`:''}` }
+    ];
+    const buildNavSvg = (spec, active, ink, gold='#D4A84F') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${ink}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${spec.p(active,gold)}</svg>`;
+
+    const SWATCHES = [
+      { name: 'Night Pine', token: '--bg-canvas (Dark)', hex: '#152822', light: true },
+      { name: 'Deep Pine', token: '--accent-primary', hex: '#1E3A32', light: true },
+      { name: 'Moss Mist', token: '--accent-growth', hex: '#5B7A69', light: true },
+      { name: 'Calm Moss', token: '--accent-growth (Dark)', hex: '#7A9E8A', light: true },
+      { name: 'Quiet Gold', token: '--accent-light', hex: '#D4A84F', light: false },
+      { name: 'Warm Dawn', token: '--accent-light (Dark)', hex: '#E2BD6B', light: false },
+      { name: 'Parchment Cream', token: '--bg-canvas (Light)', hex: '#F4F0E8', light: false },
+      { name: 'Soft Linen', token: '--bg-surface (Light)', hex: '#ECE7DD', light: false },
+      { name: 'Slate Bark', token: '--text-primary', hex: '#2C3330', light: true },
+      { name: 'Sage Slate', token: '--text-muted (Light)', hex: '#5B6B64', light: true },
+      { name: 'Mist Leaf', token: '--text-muted (Dark)', hex: '#A7B8AF', light: false },
+      { name: 'Off Paper', token: '--bg-elevated', hex: '#FAF8F3', light: false }
+    ];
+
+    const CSS_TOKENS = `:root {\n  --bg-canvas: #F4F0E8;\n  --bg-surface: #ECE7DD;\n  --bg-elevated: #FAF8F3;\n  --text-primary: #2C3330;\n  --text-muted: #5B6B64;\n  --accent-primary: #1E3A32;\n  --accent-growth: #5B7A69;\n  --accent-light: #D4A84F;\n  --border-subtle: rgba(44, 51, 48, 0.10);\n}\n.dark {\n  --bg-canvas: #152822;\n  --bg-surface: #1E3A32;\n  --bg-elevated: #1A312A;\n  --text-primary: #F4F0E8;\n  --text-muted: #A7B8AF;\n  --accent-primary: #D4A84F;\n  --accent-growth: #7A9E8A;\n  --accent-light: #E2BD6B;\n  --border-subtle: rgba(244, 240, 232, 0.10);\n}\n.entry-original { font-family: 'Inter', sans-serif; line-height: 1.65; }\n.ai-reflection { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; border-left: 2px solid var(--accent-growth); padding-left: 14px; }\n.ui-label { font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 0.04em; }`;
+    const TW_CONFIG = `export default {\n  darkMode: 'class',\n  theme: {\n    extend: {\n      colors: {\n        pine: { night: '#152822', deep: '#1E3A32', elevated: '#1A312A' },\n        parchment: { cream: '#F4F0E8', linen: '#ECE7DD', paper: '#FAF8F3' },\n        moss: { mist: '#5B7A69', calm: '#7A9E8A' },\n        gold: { quiet: '#D4A84F', dawn: '#E2BD6B' },\n        slate: { bark: '#2C3330', sage: '#5B6B64', mist: '#A7B8AF' }\n      },\n      fontFamily: {\n        display: ['"Plus Jakarta Sans"', 'sans-serif'],\n        sans: ['Inter', 'sans-serif'],\n        serif: ['"Cormorant Garamond"', 'Georgia', 'serif']\n      }\n    }\n  }\n};`;
+
+    const state = {
+      globalDark: false, phoneScreen: 'today', phoneMode: 'auto', draftText: '', draftType: 'diterima', allowReflect: true, searchQuery: '', selectedTreeId: 'e1', safeZone: false,
+      settings: { companionEnabled: true, contextEnabled: true, gentleReminder: false },
+      entries: [
+        { id: 'e1', date: '22 Des', type: 'diterima', text: 'Tadi sore rekan kerja mendengarkan ceritaku tanpa terburu-buru.', reflection: 'Didengarkan dengan utuh sering kali jadi kebaikan yang paling terasa.', continuations: ['Aku jadi sadar aku juga ingin lebih hadir waktu orang lain bercerita.'], dotPos: { cx: 196, cy: 108 } },
+        { id: 'e2', date: '19 Des', type: 'diterima', text: 'Ibu menelepon hanya untuk memastikan aku sudah makan malam.', reflection: 'Perhatian sederhana yang tetap hangat.', continuations: [], dotPos: { cx: 116, cy: 126 } },
+        { id: 'e3', date: '14 Des', type: 'disaksikan', text: 'Melihat petugas parkir membantu seorang nenek menyeberang saat gerimis mulai turun.', reflection: 'Kebaikan sering tumbuh paling tulus di sela rutinitas yang sibuk.', continuations: [], dotPos: { cx: 228, cy: 146 } },
+        { id: 'e4', date: '8 Des', type: 'disadari', text: 'Ternyata kegagalan proyek bulan lalu mengajariku cara berhenti dan menyusun ulang prioritas dengan lebih tenang.', reflection: 'Beberapa makna memang baru terlihat setelah kita memberi waktu pada diri sendiri.', continuations: [], dotPos: { cx: 148, cy: 92 } },
+        { id: 'e5', date: '2 Des', type: 'dilakukan', text: 'Mengalah di antrean pagi agar seorang ayah dengan anaknya bisa lebih cepat sampai.', reflection: null, continuations: [], dotPos: { cx: 92, cy: 158 } }
+      ]
+    };
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let toastT = null;
+    const showToast = (m) => { const el = document.getElementById('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2200); };
+    const copyTxt = (t, l) => navigator.clipboard?.writeText(t).then(() => showToast(l));
+
+    function renderPhone() {
+      const isDark = state.phoneMode === 'auto' ? (state.phoneScreen === 'tree' || state.phoneScreen === 'me') : state.phoneMode === 'dark';
+      const frame = document.getElementById('phone-frame');
+      frame.classList.toggle('phone-dark', isDark);
+      frame.classList.toggle('phone-light', !isDark);
+      document.getElementById('phone-mode-label').textContent = { auto: 'Otomatis', light: 'Terang', dark: 'Gelap' }[state.phoneMode];
+      document.getElementById('phone-header-mark').innerHTML = `<div class="w-full h-full [&>svg]:w-full [&>svg]:h-full">${buildMark(null, isDark?'#F4F0E8':'#1E3A32', isDark?'#E2BD6B':'#D4A84F', 12)}</div>`;
+      document.getElementById('phone-header-title').textContent = { today: 'Selasa, 22 Des', journal: 'My Journal', tree: 'Goodness Tree', me: 'Me' }[state.phoneScreen];
+
+      const body = document.getElementById('phone-body');
+      const voiceSvg = buildNavSvg(NAV_ICONS.find(x => x.id === 'voice'), false, isDark?'#F4F0E8':'#1E3A32');
+
+      if (state.phoneScreen === 'today') {
+        const latest = state.entries[0];
+        body.innerHTML = `<div class="space-y-6">
+          <div class="text-center pt-1 space-y-1"><h2 class="font-serif-reflect text-[32px] leading-[1.08] font-medium">Ruang hening<br>untuk hari ini.</h2><p class="text-xs" style="color:var(--p-muted)">A little good, every day.</p></div>
+          <div class="rounded-3xl p-4 space-y-3 border" style="background-color:var(--p-surface);border-color:var(--p-border)">
+            <textarea id="today-draft" rows="3" placeholder="Ada momen kecil apa yang ingin kamu simpan?" class="w-full bg-transparent resize-none outline-none text-sm leading-relaxed">${esc(state.draftText)}</textarea>
+            <div class="flex flex-wrap gap-1.5">${['diterima','dilakukan','disaksikan','disadari'].map(t => `<button data-type="${t}" class="dt-btn px-2.5 py-1 rounded-full text-[11px] border capitalize cursor-pointer" style="border-color:${state.draftType===t?'var(--p-primary)':'var(--p-border)'};background-color:${state.draftType===t?'var(--p-primary)':'transparent'};color:${state.draftType===t?'var(--p-primary-fg)':'var(--p-muted)'}">${t}</button>`).join('')}</div>
+            <div class="pt-2 border-t flex items-center justify-between gap-2" style="border-color:var(--p-border)">
+              <label class="flex items-center gap-2 text-[11px] cursor-pointer" style="color:var(--p-muted)"><input id="today-ref" type="checkbox" ${state.allowReflect&&state.settings.companionEnabled?'checked':''} ${!state.settings.companionEnabled?'disabled':''} class="accent-[#5B7A69]"><span>${state.settings.companionEnabled?'Minta refleksi lembut':'AI dinonaktifkan di Me'}</span></label>
+              <div class="flex items-center gap-1.5">
+                <button id="voice-btn" class="p-2 rounded-full border cursor-pointer" style="border-color:var(--p-border)" aria-label="Rekam suara"><div class="w-4 h-4 [&>svg]:w-full [&>svg]:h-full">${voiceSvg}</div></button>
+                <button id="save-btn" class="px-4 py-2 rounded-full text-xs font-display font-medium cursor-pointer" style="background-color:var(--p-primary);color:var(--p-primary-fg)">Simpan</button>
+              </div>
+            </div>
+          </div>
+          ${latest ? `<div class="space-y-2.5"><div class="flex justify-between text-[11px]" style="color:var(--p-muted)"><span>Catatan terakhir · ${esc(latest.date)}</span><span class="capitalize">${esc(latest.type)}</span></div><p class="text-[14.5px] leading-relaxed">${esc(latest.text)}</p>${latest.reflection?`<div class="reflection-quote flex justify-between gap-2"><p class="font-serif-reflect italic text-[18px] leading-snug opacity-90">${esc(latest.reflection)}</p><span class="w-2 h-2 rounded-full shrink-0 mt-2" style="background-color:var(--p-gold)"></span></div>`:`<p class="text-[11px] italic" style="color:var(--p-muted)">Disimpan dalam hening tanpa tanggapan AI.</p>`}</div>` : ''}
+        </div>`;
+        document.getElementById('today-draft').oninput = e => state.draftText = e.target.value;
+        body.querySelectorAll('.dt-btn').forEach(b => b.onclick = () => { state.draftType = b.dataset.type; renderPhone(); });
+        document.getElementById('today-ref').onchange = e => state.allowReflect = e.target.checked;
+        document.getElementById('voice-btn').onclick = () => showToast('Simulasi Voice-to-Text siap di Env A.');
+        document.getElementById('save-btn').onclick = () => {
+          const t = state.draftText.trim(); if (!t) return showToast('Tuliskan momen terlebih dahulu.');
+          state.entries.unshift({ id: 'e_' + Date.now(), date: '22 Des', type: state.draftType, text: t, reflection: (state.settings.companionEnabled && state.allowReflect) ? 'Hal kecil seperti ini layak punya tempat untuk diingat kembali.' : null, continuations: [], dotPos: { cx: 164, cy: 64 } });
+          state.draftText = ''; renderPhone(); showToast('Catatan tersimpan secara privat.');
+        };
+      } else if (state.phoneScreen === 'journal') {
+        const q = state.searchQuery.toLowerCase();
+        const list = state.entries.filter(e => !q || e.text.toLowerCase().includes(q));
+        body.innerHTML = `<div class="space-y-4">
+          <input id="j-search" type="text" value="${esc(state.searchQuery)}" placeholder="Cari momen atau kata..." class="w-full px-4 py-2.5 rounded-full text-sm outline-none border" style="background-color:var(--p-surface);border-color:var(--p-border);color:var(--p-text)">
+          <div class="text-[11px] uppercase tracking-[0.14em]" style="color:var(--p-muted)">Desember 2026</div>
+          ${list.map(e => `<article class="rounded-2xl p-4 space-y-2.5 border" style="background-color:var(--p-surface);border-color:var(--p-border)">
+            <div class="flex justify-between text-xs" style="color:var(--p-muted)"><span>${esc(e.date)}</span><span class="capitalize">${esc(e.type)}</span></div>
+            <p class="text-sm leading-relaxed">${esc(e.text)}</p>
+            ${e.continuations.map(c => `<p class="text-xs pl-3 border-l" style="border-color:var(--p-border);color:var(--p-muted)">${esc(c)}</p>`).join('')}
+            ${e.reflection ? `<div class="reflection-quote"><p class="font-serif-reflect italic text-[17px] leading-snug opacity-90">${esc(e.reflection)}</p></div>` : ''}
+          </article>`).join('')}
+        </div>`;
+        const inp = document.getElementById('j-search');
+        inp.oninput = e => { state.searchQuery = e.target.value; const p = inp.selectionStart; renderPhone(); const r = document.getElementById('j-search'); r.focus(); r.setSelectionRange(p, p); };
+      } else if (state.phoneScreen === 'tree') {
+        const sel = state.entries.find(e => e.id === state.selectedTreeId) || state.entries[0];
+        body.innerHTML = `<div class="flex flex-col items-center space-y-4">
+          <svg viewBox="0 0 320 280" class="w-full max-w-[270px] aspect-square">
+            <circle cx="160" cy="134" r="106" fill="none" stroke="var(--p-growth)" stroke-width="0.7" opacity="0.32"/>
+            <g fill="none" stroke-linecap="round"><path d="M150 226 C140 242,118 248,86 250 M170 226 C182 242,204 248,236 250 M150 226 C152 204,148 184,142 168 M170 226 C168 204,172 184,178 168 M160 152 C156 126,158 98,162 66 M152 162 C136 138,126 112,118 88 M168 162 C184 138,194 112,202 88 M144 172 C122 154,100 144,74 148 M176 172 C198 154,220 144,246 148" stroke="var(--p-text)" stroke-width="1.35" opacity="0.82"/></g>
+            ${state.entries.map(e => `<g class="tdot cursor-pointer" data-id="${e.id}" tabindex="0" role="button" aria-label="${esc(e.text)}"><circle cx="${e.dotPos.cx}" cy="${e.dotPos.cy}" r="${sel.id===e.id?13:9}" fill="var(--p-gold)" opacity="${sel.id===e.id?0.3:0.15}"/><circle cx="${e.dotPos.cx}" cy="${e.dotPos.cy}" r="${sel.id===e.id?5:3.8}" fill="var(--p-gold)"/></g>`).join('')}
+          </svg>
+          <p class="font-serif-reflect italic text-[20px] text-center leading-snug">Setiap hal kecil yang kamu perhatikan punya tempatnya.</p>
+          ${sel ? `<div class="w-full rounded-2xl p-3.5 border space-y-1" style="background-color:var(--p-surface);border-color:var(--p-border)"><div class="flex justify-between text-[11px]" style="color:var(--p-muted)"><span>${esc(sel.date)}</span><span class="capitalize">${esc(sel.type)}</span></div><p class="text-xs leading-relaxed">${esc(sel.text)}</p></div>` : ''}
+        </div>`;
+        body.querySelectorAll('.tdot').forEach(d => d.onclick = () => { state.selectedTreeId = d.dataset.id; renderPhone(); });
+      } else {
+        body.innerHTML = `<div class="space-y-5">
+          <div class="text-center pt-1 space-y-1"><h2 class="font-serif-reflect text-[30px] font-medium">Ruang Pribadimu</h2><p class="text-xs" style="color:var(--p-muted)">Semua catatan bersifat privat secara default.</p></div>
+          <div class="rounded-2xl border divide-y overflow-hidden" style="background-color:var(--p-surface);border-color:var(--p-border)">
+            ${[['companionEnabled','Akses Thoughtful Companion'],['contextEnabled','Konteks Riwayat Catatan'],['gentleReminder','Pengingat Lembut']].map(([k,lbl]) => `<div class="px-4 py-3 flex items-center justify-between gap-3" style="border-color:var(--p-border)"><span class="text-xs font-medium">${lbl}</span><button data-k="${k}" class="tog w-11 h-6 rounded-full p-0.5 cursor-pointer" style="background-color:${state.settings[k]?'var(--p-gold)':'rgba(122,158,138,0.28)'}"><div class="w-5 h-5 rounded-full bg-[#FAF8F3] transition-transform ${state.settings[k]?'translate-x-5':''}"></div></button></div>`).join('')}
+          </div>
+          <p class="text-[10px] text-center" style="color:var(--p-muted)">Implementasi produksi Env A wajib menyediakan Edit &amp; Hapus catatan permanen (Pasal 15.2).</p>
+        </div>`;
+        body.querySelectorAll('.tog').forEach(b => b.onclick = () => { state.settings[b.dataset.k] = !state.settings[b.dataset.k]; renderPhone(); });
+      }
+
+      const nav = document.getElementById('phone-bottom-nav');
+      nav.innerHTML = NAV_ICONS.slice(0, 4).map(s => {
+        const act = state.phoneScreen === s.id;
+        const ink = isDark ? (act ? '#F4F0E8' : '#A7B8AF') : (act ? '#1E3A32' : '#5B6B64');
+        return `<button data-s="${s.id}" class="flex flex-col items-center gap-1 px-4 py-1 cursor-pointer" style="opacity:${act?1:0.7};color:${ink}"><div class="w-5 h-5 [&>svg]:w-full [&>svg]:h-full">${buildNavSvg(s, act, ink, isDark?'#E2BD6B':'#D4A84F')}</div><span class="text-[10px] font-display">${s.label}</span></button>`;
+      }).join('');
+      nav.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { state.phoneScreen = b.dataset.s; renderPhone(); });
+    }
+
+    function renderSystem() {
+      const renderGrid = (id, items, h) => {
+        document.getElementById(id).innerHTML = items.map(([name, bg, svg]) => `<div class="rounded-2xl overflow-hidden border" style="border-color:var(--border-subtle);background-color:var(--bg-elevated)"><div class="${h} ${bg} p-5 flex items-center justify-center relative"><div class="w-full h-full flex items-center justify-center [&>svg]:max-w-full [&>svg]:max-h-full [&>svg]:w-auto [&>svg]:h-auto">${svg}</div>${state.safeZone?'<div class="absolute inset-4 border border-dashed border-[#D4A84F]/75 rounded-lg pointer-events-none"></div>':''}</div><div class="p-3 text-xs font-display font-medium border-t" style="border-color:var(--border-subtle)">${name}</div></div>`).join('');
+      };
+      renderGrid('grid-logomark', [['On-Dark','bg-[#1E3A32]',buildMark('#1E3A32','#F4F0E8','#D4A84F',44)],['On-Light','bg-[#F4F0E8]',buildMark('#F4F0E8','#1E3A32','#D4A84F',44)],['Monochrome','bg-[#ECE7DD]',buildMark(null,'#2C3330','#2C3330',20)]], 'h-40');
+      renderGrid('grid-stacked', [['Stacked On-Dark','bg-[#1E3A32]',buildStacked('#1E3A32','#F4F0E8','#D4A84F')],['Stacked On-Light','bg-[#F4F0E8]',buildStacked('#F4F0E8','#1E3A32','#D4A84F')]], 'h-48');
+      renderGrid('grid-horizontal', [['Horizontal On-Dark','bg-[#1E3A32]',buildHoriz('#1E3A32','#F4F0E8','#D4A84F')],['Wordmark Only','bg-[#F4F0E8]',buildWord('#1E3A32')]], 'h-32');
+      document.getElementById('og-preview-slot').innerHTML = `<div class="w-full [&>svg]:w-full [&>svg]:h-auto">${buildOg()}</div>`;
+      document.getElementById('grid-nav-icons').innerHTML = NAV_ICONS.map(s => `<div class="rounded-2xl overflow-hidden border" style="border-color:var(--border-subtle);background-color:var(--bg-elevated)"><div class="grid grid-cols-2"><div class="p-4 flex justify-center gap-3 bg-[#F4F0E8]"><div class="w-6 h-6">${buildNavSvg(s,false,'#5B6B64')}</div><div class="w-6 h-6">${buildNavSvg(s,true,'#1E3A32','#D4A84F')}</div></div><div class="p-4 flex justify-center gap-3 bg-[#152822]"><div class="w-6 h-6">${buildNavSvg(s,false,'#A7B8AF')}</div><div class="w-6 h-6">${buildNavSvg(s,true,'#F4F0E8','#E2BD6B')}</div></div></div><div class="p-3.5 border-t" style="border-color:var(--border-subtle)"><div class="font-display text-sm font-medium">${s.label}</div><div class="text-[11px]" style="color:var(--text-muted)">${s.meaning}</div></div></div>`).join('');
+      document.getElementById('swatch-grid').innerHTML = SWATCHES.map(sw => `<button data-hex="${sw.hex}" class="sw text-left rounded-2xl overflow-hidden border cursor-pointer" style="border-color:var(--border-subtle);background-color:var(--bg-surface)"><div class="h-20 p-3 flex items-end justify-between" style="background-color:${sw.hex};color:${sw.light?'#F4F0E8':'#2C3330'}"><span class="font-mono text-xs">${sw.hex}</span><span class="text-[10px] opacity-80">Salin</span></div><div class="p-3"><div class="font-display text-xs font-medium">${sw.name}</div><div class="text-[11px] font-mono truncate" style="color:var(--text-muted)">${sw.token}</div></div></button>`).join('');
+      document.querySelectorAll('.sw').forEach(b => b.onclick = () => copyTxt(b.dataset.hex, `HEX ${b.dataset.hex} disalin`));
+    }
+
+    document.getElementById('header-logo-slot').innerHTML = `<div class="w-full h-full [&>svg]:w-full [&>svg]:h-full">${buildMark(null,'#1E3A32','#D4A84F',10)}</div>`;
+    document.querySelectorAll('.main-tab').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.view-section').forEach(v => v.classList.add('hidden'));
+      document.getElementById('view-' + b.dataset.view).classList.remove('hidden');
+      document.querySelectorAll('.main-tab').forEach(t => { t.classList.toggle('top-tab-active', t === b); t.style.color = t === b ? '' : 'var(--text-muted)'; });
+    });
+    document.getElementById('global-theme-btn').onclick = () => {
+      state.globalDark = !state.globalDark;
+      document.body.classList.toggle('theme-dark', state.globalDark);
+      document.getElementById('theme-label').textContent = state.globalDark ? 'Terang' : 'Gelap';
+    };
+    document.querySelectorAll('.jump-btn').forEach(b => b.onclick = () => { state.phoneScreen = b.dataset.jump; renderPhone(); });
+    document.getElementById('phone-mode-toggle').onclick = () => { const o = ['auto','light','dark']; state.phoneMode = o[(o.indexOf(state.phoneMode)+1)%3]; renderPhone(); };
+    document.getElementById('phone-privacy-pill').onclick = () => showToast('Private by Default · Data hanya milikmu.');
+    document.getElementById('toggle-safezone-btn').onclick = () => { state.safeZone = !state.safeZone; document.getElementById('safezone-label').textContent = state.safeZone ? 'Aktif' : 'Mati'; renderSystem(); };
+    document.getElementById('css-code-block').textContent = CSS_TOKENS;
+    document.getElementById('tw-code-block').textContent = TW_CONFIG;
+    document.getElementById('copy-css-btn').onclick = () => copyTxt(CSS_TOKENS, 'Token CSS disalin');
+    document.getElementById('copy-tw-btn').onclick = () => copyTxt(TW_CONFIG, 'Konfigurasi Tailwind disalin');
+
+    renderPhone();
+    renderSystem();
+  </script>
+</body>
+</html>

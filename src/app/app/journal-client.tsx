@@ -551,18 +551,24 @@ export function JournalClient({
       ) : (
         <>
           {activeNav === "today" && (
-            <section id="section-today" className="composer-card" aria-labelledby="today-heading">
-              <p className="eyebrow">Today</p>
-              <h2 id="today-heading" className="inline-icon-heading">
-                <SignatureIcon name="today" active className="action-icon" />
-                <span>Ruang Menulis Hari Ini</span>
-              </h2>
-              <p className="hint">Catatanmu pribadi. Tidak ada kewajiban menulis setiap hari.</p>
-              <form onSubmit={handleCreate}>
+            <section id="section-today" className="today-space" aria-labelledby="today-heading">
+              <div className="space-intro">
+                <p className="eyebrow">Today</p>
+                <h2 id="today-heading">Ruang hening untuk hari ini.</h2>
+                <p className="hint">Catatanmu pribadi. Tidak ada kewajiban menulis setiap hari.</p>
+              </div>
+              <form className="composer-card" onSubmit={handleCreate}>
                 <label htmlFor="m1-draft">Catatan sintetis (tersimpan di Supabase lokal)</label>
                 <textarea id="m1-draft" rows={4} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Tulis contoh catatan fiktif…" />
                 <button className="primary" type="submit" disabled={busy || !draft.trim()}>Simpan catatan</button>
               </form>
+              {entries.length > 0 && (
+                <article className="latest-moment" aria-labelledby="latest-moment-title">
+                  <p id="latest-moment-title" className="ui-label">Catatan terakhir · {formatTimestamp(entries[0].created_at, locale, timezone)}</p>
+                  <p className="entry-original">{entries[0].content}</p>
+                  <button className="secondary" type="button" disabled={busy} onClick={() => openDetail(entries[0].id)}>Buka catatan terakhir</button>
+                </article>
+              )}
 
               <VoiceRecorder
                 onInsertTranscript={(text) => {
@@ -615,7 +621,7 @@ export function JournalClient({
             ) : entries.length === 0 ? (
               <div className="empty-state">
                 <BrandMark size={40} />
-                <p className="description">Belum ada catatan sintetis. Mulai tulis catatan pertama Anda di atas.</p>
+                <p className="description">Belum ada catatan sintetis. Mulai tulis catatan pertama Anda di Today.</p>
               </div>
             ) : (
               <ul className="entry-list">

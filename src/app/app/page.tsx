@@ -35,12 +35,17 @@ async function ProtectedJournalContent() {
   ]);
 
   return (
-    <section className="workspace" aria-labelledby="app-title">
-      <h1 id="app-title">Ruang Jurnal (Tersambung Auth Lokal)</h1>
-      <p className="hint">Masuk sebagai: {auth.user.email}</p>
-      <form action={signOut}>
-        <button className="secondary" type="submit">Keluar</button>
-      </form>
+    <section className="workspace app-workspace" aria-labelledby="app-title">
+      <div className="app-heading-row">
+        <div>
+          <p className="eyebrow">Ruang pribadi · Lokal sintetis</p>
+          <h1 id="app-title">Simpan yang ingin kamu ingat.</h1>
+          <p className="description">Masuk sebagai <span className="ui-label">{auth.user.email}</span>. Tidak ada kewajiban menulis setiap hari.</p>
+        </div>
+        <form action={signOut}>
+          <button className="secondary compact-action" type="submit">Keluar</button>
+        </form>
+      </div>
       <JournalClient
         initialEntries={entries ?? []}
         initialAiEnabled={settings?.ai_enabled ?? false}
@@ -61,7 +66,7 @@ export default function ProtectedAppPage() {
         </div>
       </header>
       <div className="prototype-notice" role="note">
-        Hanya untuk pengujian M1 lokal dengan data sintetis. AI &amp; STT tetap nonaktif; jangan masukkan data pribadi.
+        Hanya untuk pengujian lokal dengan data sintetis. AI dan transkripsi menggunakan simulasi lokal, bukan provider eksternal; jangan masukkan data pribadi.
       </div>
       <Suspense fallback={<p className="hint">Memuat ruang jurnal…</p>}>
         <ProtectedJournalContent />

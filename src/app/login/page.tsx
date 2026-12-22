@@ -66,7 +66,7 @@ export default function LoginPage() {
       <div className="prototype-notice" role="note">
         {AUTH_COPY.notice}
       </div>
-      <section className="workspace" aria-labelledby="auth-title">
+      <section className="workspace auth-workspace" aria-labelledby="auth-title">
         <p className="eyebrow">{AUTH_COPY.eyebrow}</p>
         <h1 id="auth-title">{isSignIn ? AUTH_COPY.signInTitle : AUTH_COPY.signUpTitle}</h1>
         <p className="description">{AUTH_COPY.description}</p>

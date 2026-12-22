@@ -145,10 +145,12 @@ export default function Home() {
       </nav>
       <p className="status" role="status">{message}</p>
       {view === "today" && (
-        <section className="workspace" aria-labelledby="today-title">
-          <p className="eyebrow">Ruang untuk sejenak</p>
-          <h1 id="today-title">Ada sesuatu yang ingin kamu simulasikan?</h1>
-          <p className="description">Coba alur menulis dengan teks fiktif. Tidak perlu menulis setiap hari.</p>
+        <section className="workspace prototype-today" aria-labelledby="today-title">
+          <div className="space-intro">
+            <p className="eyebrow">Ruang untuk sejenak</p>
+            <h1 id="today-title">Ada sesuatu yang ingin kamu simulasikan?</h1>
+            <p className="description">Coba alur menulis dengan teks fiktif. Tidak perlu menulis setiap hari.</p>
+          </div>
           <div className="composer-card">
             <form onSubmit={addEntry}>
               <label htmlFor="draft">Contoh catatan</label>

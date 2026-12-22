@@ -2,7 +2,7 @@
 
 :root,
 :root[data-theme="light"] {
-  color-scheme: light dark;
+  color-scheme: light;
   --radius-pill: 9999px;
   --radius-surface: 1.5rem;
   --radius-card: 0.85rem;
@@ -43,6 +43,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    color-scheme: dark;
     /* Dark Mode — Night Pine (AMANHARINI Design System v1.0) */
     --bg-canvas: #152822;
     --bg-surface: #1E3A32;
@@ -503,6 +504,7 @@ input[type="search"] {
   max-width: 520px;
 }
 
+.composer-card > label:first-child,
 .composer-card form label:first-child,
 .auth-card form label:first-child,
 .me-card form label:first-child {
@@ -649,9 +651,156 @@ footer {
   font-size: 0.85rem;
 }
 
+/* Mobile-first composition inspired by the interactive design guide. */
+.shell {
+  max-width: 680px;
+  padding-top: 1.25rem;
+}
+
+.header {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.prototype-notice {
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+}
+
+.workspace {
+  max-width: none;
+  padding: 1.75rem 0;
+}
+
+.app-heading-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.app-heading-row > div {
+  min-width: 0;
+}
+
+.app-heading-row .description {
+  margin: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.app-heading-row h1 {
+  margin: 0.5rem 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.compact-action {
+  white-space: nowrap;
+}
+
+.space-intro {
+  text-align: center;
+  margin: 0 auto 1.5rem;
+}
+
+.space-intro .description {
+  margin-inline: auto;
+}
+
+.space-intro h1,
+.space-intro h2 {
+  margin: 0.4rem auto;
+  font-family: var(--font-serif), "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(2.25rem, 6vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.08;
+}
+
+.today-space .composer-card {
+  margin-top: 0;
+}
+
+.composer-card,
+.auth-card,
+.me-card,
+.tree-surface {
+  padding: clamp(1rem, 4vw, 1.5rem);
+}
+
+.composer-card textarea {
+  background: var(--bg-elevated);
+}
+
+.composer-card button,
+.auth-card button,
+.me-card button {
+  margin-top: 0.75rem;
+}
+
+.latest-moment {
+  margin-top: 1.5rem;
+  padding: 0 0.5rem;
+}
+
+.latest-moment .entry-original {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+
+.voice-panel {
+  background: transparent;
+  border-color: var(--border-subtle);
+  margin-top: 1rem;
+}
+
+.voice-panel h2 {
+  font-size: 1rem;
+}
+
+.voice-panel .status:empty,
+.app-workspace > .status:empty {
+  display: none;
+}
+
+.entry {
+  border-radius: 1rem;
+}
+
+.me-stack {
+  gap: 0.75rem;
+}
+
+.me-stack .me-card {
+  margin-top: 0;
+}
+
+.auth-card {
+  margin-inline: auto;
+}
+
+.navigation {
+  width: min(100%, 680px);
+}
+
 @media (max-width: 640px) {
   .shell {
-    padding: 1.25rem 1rem 6rem;
+    padding: 1rem 1rem calc(6rem + env(safe-area-inset-bottom));
+  }
+
+  .header {
+    gap: 0.5rem;
+  }
+
+  .app-heading-row {
+    flex-wrap: wrap;
+  }
+
+  .navigation button,
+  .navigation a {
+    padding-inline: 0.25rem;
+    font-size: 0.6875rem;
   }
 }
 

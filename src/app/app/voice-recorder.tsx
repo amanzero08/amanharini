@@ -268,7 +268,7 @@ export function VoiceRecorder({
   }
 
   return (
-    <section className="entry" aria-labelledby="m3-voice-title">
+    <section className="entry voice-panel" aria-labelledby="m3-voice-title">
       <h2 id="m3-voice-title" className="inline-icon-heading">
         <SignatureIcon
           name="voice"
